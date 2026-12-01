@@ -14,9 +14,17 @@ import type {
   BarberProfile,
   BusinessSettings,
   CreateBookingInput,
+  ExpenseEntry,
   HolidayItem,
+  IncomeEntry,
+  IncomeSource,
   OccupiedSlot,
+  PaymentMethod,
+  SalaryPayment,
+  SalaryPaymentType,
   ServiceItem,
+  StaffPayType,
+  StaffSalaryConfig,
 } from '@/types'
 import {
   formatDayNamesFromIndices,
@@ -33,7 +41,26 @@ const STORAGE_KEYS = {
   appointments: 'topon_studio_appointments_v2',
   seq: 'topon_studio_booking_seq_v2',
   adminSession: 'topon_studio_admin_session_v2',
+  incomes: 'topon_studio_erp_incomes_v1',
+  expenses: 'topon_studio_erp_expenses_v1',
+  salaryConfigs: 'topon_studio_erp_salary_configs_v1',
+  salaryPayments: 'topon_studio_erp_salary_payments_v1',
 }
+
+const DEFAULT_SALARY_CONFIGS: StaffSalaryConfig[] = [
+  {
+    barberId: 'barber-diponkar',
+    payType: 'hybrid',
+    baseMonthlySalaryBdt: 10000,
+    commissionPercent: 10,
+  },
+  {
+    barberId: 'barber-topon',
+    payType: 'fixed_monthly',
+    baseMonthlySalaryBdt: 0,
+    commissionPercent: 0,
+  },
+]
 
 // Used ONLY when Supabase env vars are not configured (transparent local studio mode)
 export const LOCAL_DEMO_ADMIN_EMAIL = 'admin@toponhairdresser.com'
@@ -1001,5 +1028,303 @@ export const studioRepository = {
 
   getTodayDateStr(): string {
     return format(new Date(), 'yyyy-MM-dd')
+  },
+
+  // ==================== MINI-ERP: INCOME LEDGER ====================
+  async getIncomeEntries(): Promise<IncomeEntry[]> {
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('income_entries')
+        .select('*')
+        .order('entry_date', { ascending: false })
+        .order('created_at', { ascending: false })
+      if (!error && data) {
+        return data.map((r: Record<string, unknown>) => ({
+          id: String(r.id),
+          entryDate: String(r.entry_date),
+          source: (r.source as IncomeSource) ?? 'walk_in',
+          category: String(r.category ?? 'Haircut'),
+          barberId: r.barber_id ? String(r.barber_id) : null,
+          barberName: String(r.barber_name ?? 'Topon Roy'),
+          appointmentId: r.appointment_id ? String(r.appointment_id) : null,
+          customerName: r.customer_name ? String(r.customer_name) : null,
+          amountBdt: Number(r.amount_bdt ?? 0),
+          paymentMethod: (r.payment_method as PaymentMethod) ?? 'cash',
+          notes: r.notes ? String(r.notes) : null,
+          createdAt: String(r.created_at),
+        }))
+      }
+    }
+    return readLocal<IncomeEntry[]>(STORAGE_KEYS.incomes, [])
+  },
+
+  async addIncomeEntry(
+    entry: Omit<IncomeEntry, 'id' | 'createdAt'>
+  ): Promise<IncomeEntry> {
+    if (entry.amountBdt <= 0) throw new Error('Amount must be greater than 0 BDT.')
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('income_entries')
+        .insert({
+          entry_date: entry.entryDate,
+          source: entry.source,
+          category: entry.category,
+          barber_id: entry.barberId,
+          barber_name: entry.barberName,
+          appointment_id: entry.appointmentId ?? null,
+          customer_name: entry.customerName ?? null,
+          amount_bdt: Math.round(entry.amountBdt),
+          payment_method: entry.paymentMethod,
+          notes: entry.notes ?? null,
+        })
+        .select()
+        .single()
+      if (error) throw new Error(error.message)
+      return {
+        id: String(data.id),
+        entryDate: String(data.entry_date),
+        source: data.source as IncomeSource,
+        category: String(data.category),
+        barberId: data.barber_id ? String(data.barber_id) : null,
+        barberName: String(data.barber_name),
+        appointmentId: data.appointment_id ? String(data.appointment_id) : null,
+        customerName: data.customer_name ? String(data.customer_name) : null,
+        amountBdt: Number(data.amount_bdt),
+        paymentMethod: data.payment_method as PaymentMethod,
+        notes: data.notes ? String(data.notes) : null,
+        createdAt: String(data.created_at),
+      }
+    }
+
+    const created: IncomeEntry = {
+      ...entry,
+      amountBdt: Math.round(entry.amountBdt),
+      id: `inc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: new Date().toISOString(),
+    }
+    const existing = readLocal<IncomeEntry[]>(STORAGE_KEYS.incomes, [])
+    writeLocal(STORAGE_KEYS.incomes, [created, ...existing])
+    return created
+  },
+
+  async deleteIncomeEntry(id: string): Promise<void> {
+    if (supabase) {
+      const { error } = await supabase.from('income_entries').delete().eq('id', id)
+      if (error) throw new Error(error.message)
+      return
+    }
+    const existing = readLocal<IncomeEntry[]>(STORAGE_KEYS.incomes, [])
+    writeLocal(
+      STORAGE_KEYS.incomes,
+      existing.filter((e) => e.id !== id)
+    )
+  },
+
+  // ==================== MINI-ERP: EXPENSE LEDGER ====================
+  async getExpenseEntries(): Promise<ExpenseEntry[]> {
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('expense_entries')
+        .select('*')
+        .order('entry_date', { ascending: false })
+        .order('created_at', { ascending: false })
+      if (!error && data) {
+        return data.map((r: Record<string, unknown>) => ({
+          id: String(r.id),
+          entryDate: String(r.entry_date),
+          category: String(r.category ?? 'Other Expense'),
+          title: String(r.title ?? ''),
+          vendor: r.vendor ? String(r.vendor) : null,
+          amountBdt: Number(r.amount_bdt ?? 0),
+          paymentMethod: (r.payment_method as PaymentMethod) ?? 'cash',
+          notes: r.notes ? String(r.notes) : null,
+          createdAt: String(r.created_at),
+        }))
+      }
+    }
+    return readLocal<ExpenseEntry[]>(STORAGE_KEYS.expenses, [])
+  },
+
+  async addExpenseEntry(
+    entry: Omit<ExpenseEntry, 'id' | 'createdAt'>
+  ): Promise<ExpenseEntry> {
+    if (entry.amountBdt <= 0) throw new Error('Expense amount must be greater than 0 BDT.')
+    if (!entry.title.trim()) throw new Error('Expense title is required.')
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('expense_entries')
+        .insert({
+          entry_date: entry.entryDate,
+          category: entry.category,
+          title: entry.title.trim(),
+          vendor: entry.vendor?.trim() || null,
+          amount_bdt: Math.round(entry.amountBdt),
+          payment_method: entry.paymentMethod,
+          notes: entry.notes?.trim() || null,
+        })
+        .select()
+        .single()
+      if (error) throw new Error(error.message)
+      return {
+        id: String(data.id),
+        entryDate: String(data.entry_date),
+        category: String(data.category),
+        title: String(data.title),
+        vendor: data.vendor ? String(data.vendor) : null,
+        amountBdt: Number(data.amount_bdt),
+        paymentMethod: data.payment_method as PaymentMethod,
+        notes: data.notes ? String(data.notes) : null,
+        createdAt: String(data.created_at),
+      }
+    }
+
+    const created: ExpenseEntry = {
+      ...entry,
+      title: entry.title.trim(),
+      amountBdt: Math.round(entry.amountBdt),
+      id: `exp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: new Date().toISOString(),
+    }
+    const existing = readLocal<ExpenseEntry[]>(STORAGE_KEYS.expenses, [])
+    writeLocal(STORAGE_KEYS.expenses, [created, ...existing])
+    return created
+  },
+
+  async deleteExpenseEntry(id: string): Promise<void> {
+    if (supabase) {
+      const { error } = await supabase.from('expense_entries').delete().eq('id', id)
+      if (error) throw new Error(error.message)
+      return
+    }
+    const existing = readLocal<ExpenseEntry[]>(STORAGE_KEYS.expenses, [])
+    writeLocal(
+      STORAGE_KEYS.expenses,
+      existing.filter((e) => e.id !== id)
+    )
+  },
+
+  // ==================== MINI-ERP: STAFF SALARY & PAYROLL ====================
+  async getSalaryConfigs(): Promise<StaffSalaryConfig[]> {
+    if (supabase) {
+      const { data, error } = await supabase.from('staff_salary_configs').select('*')
+      if (!error && data) {
+        return data.map((r: Record<string, unknown>) => ({
+          barberId: String(r.barber_id),
+          payType: (r.pay_type as StaffPayType) ?? 'fixed_monthly',
+          baseMonthlySalaryBdt: Number(r.base_monthly_salary_bdt ?? 0),
+          commissionPercent: Number(r.commission_percent ?? 0),
+        }))
+      }
+    }
+    return readLocal<StaffSalaryConfig[]>(STORAGE_KEYS.salaryConfigs, DEFAULT_SALARY_CONFIGS)
+  },
+
+  async upsertSalaryConfig(config: StaffSalaryConfig): Promise<StaffSalaryConfig> {
+    if (supabase) {
+      const { error } = await supabase.from('staff_salary_configs').upsert({
+        barber_id: config.barberId,
+        pay_type: config.payType,
+        base_monthly_salary_bdt: Math.max(0, Math.round(config.baseMonthlySalaryBdt)),
+        commission_percent: Math.min(100, Math.max(0, config.commissionPercent)),
+        updated_at: new Date().toISOString(),
+      })
+      if (error) throw new Error(error.message)
+      return config
+    }
+
+    const existing = readLocal<StaffSalaryConfig[]>(
+      STORAGE_KEYS.salaryConfigs,
+      DEFAULT_SALARY_CONFIGS
+    )
+    const idx = existing.findIndex((c) => c.barberId === config.barberId)
+    const next =
+      idx >= 0
+        ? existing.map((c) => (c.barberId === config.barberId ? config : c))
+        : [...existing, config]
+    writeLocal(STORAGE_KEYS.salaryConfigs, next)
+    return config
+  },
+
+  async getSalaryPayments(): Promise<SalaryPayment[]> {
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('salary_payments')
+        .select('*')
+        .order('payment_date', { ascending: false })
+        .order('created_at', { ascending: false })
+      if (!error && data) {
+        return data.map((r: Record<string, unknown>) => ({
+          id: String(r.id),
+          barberId: String(r.barber_id),
+          barberName: String(r.barber_name),
+          salaryMonth: String(r.salary_month),
+          paymentDate: String(r.payment_date),
+          paymentType: (r.payment_type as SalaryPaymentType) ?? 'salary',
+          amountBdt: Number(r.amount_bdt ?? 0),
+          paymentMethod: (r.payment_method as PaymentMethod) ?? 'cash',
+          notes: r.notes ? String(r.notes) : null,
+          createdAt: String(r.created_at),
+        }))
+      }
+    }
+    return readLocal<SalaryPayment[]>(STORAGE_KEYS.salaryPayments, [])
+  },
+
+  async addSalaryPayment(
+    payment: Omit<SalaryPayment, 'id' | 'createdAt'>
+  ): Promise<SalaryPayment> {
+    if (payment.amountBdt <= 0) throw new Error('Payment amount must be greater than 0 BDT.')
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('salary_payments')
+        .insert({
+          barber_id: payment.barberId,
+          barber_name: payment.barberName,
+          salary_month: payment.salaryMonth,
+          payment_date: payment.paymentDate,
+          payment_type: payment.paymentType,
+          amount_bdt: Math.round(payment.amountBdt),
+          payment_method: payment.paymentMethod,
+          notes: payment.notes?.trim() || null,
+        })
+        .select()
+        .single()
+      if (error) throw new Error(error.message)
+      return {
+        id: String(data.id),
+        barberId: String(data.barber_id),
+        barberName: String(data.barber_name),
+        salaryMonth: String(data.salary_month),
+        paymentDate: String(data.payment_date),
+        paymentType: data.payment_type as SalaryPaymentType,
+        amountBdt: Number(data.amount_bdt),
+        paymentMethod: data.payment_method as PaymentMethod,
+        notes: data.notes ? String(data.notes) : null,
+        createdAt: String(data.created_at),
+      }
+    }
+
+    const created: SalaryPayment = {
+      ...payment,
+      amountBdt: Math.round(payment.amountBdt),
+      id: `sal-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: new Date().toISOString(),
+    }
+    const existing = readLocal<SalaryPayment[]>(STORAGE_KEYS.salaryPayments, [])
+    writeLocal(STORAGE_KEYS.salaryPayments, [created, ...existing])
+    return created
+  },
+
+  async deleteSalaryPayment(id: string): Promise<void> {
+    if (supabase) {
+      const { error } = await supabase.from('salary_payments').delete().eq('id', id)
+      if (error) throw new Error(error.message)
+      return
+    }
+    const existing = readLocal<SalaryPayment[]>(STORAGE_KEYS.salaryPayments, [])
+    writeLocal(
+      STORAGE_KEYS.salaryPayments,
+      existing.filter((p) => p.id !== id)
+    )
   },
 }

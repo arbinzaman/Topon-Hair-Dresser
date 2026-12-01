@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AlertCircle, ArrowLeft, Eye, EyeOff, Info, Lock, ShieldCheck } from 'lucide-react'
+import { LanguageToggle } from '@/components/LanguageToggle'
+import { useLanguage } from '@/i18n/LanguageContext'
 import {
   LOCAL_DEMO_ADMIN_EMAIL,
   LOCAL_DEMO_ADMIN_PASS,
@@ -9,6 +11,7 @@ import {
 import { useAdminSession, useInvalidateStudio } from '@/hooks/useStudioData'
 
 export function AdminLoginPage() {
+  const { tr } = useLanguage()
   const navigate = useNavigate()
   const invalidateStudio = useInvalidateStudio()
   const { data: existingSession, isLoading: checkingSession } = useAdminSession()
@@ -55,9 +58,12 @@ export function AdminLoginPage() {
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Site
         </Link>
-        <span className="font-grotesk text-[10px] font-semibold tracking-[0.18em] text-[#93A88E] uppercase">
-          {isCloud ? 'Supabase Auth Active' : 'Local Studio Mode'}
-        </span>
+        <div className="flex items-center gap-2">
+          <LanguageToggle compact />
+          <span className="font-grotesk text-[10px] font-semibold tracking-[0.14em] text-[#93A88E] uppercase">
+            {isCloud ? tr('Supabase Live', 'সুপাবেস লাইভ') : tr('Local Mode', 'লোকাল মোড')}
+          </span>
+        </div>
       </div>
 
       <main className="mx-auto my-8 w-full max-w-md rounded-[28px] border border-[#F4EFE6]/12 bg-[#1A1917] p-7 shadow-2xl sm:p-9">

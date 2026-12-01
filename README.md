@@ -19,7 +19,7 @@ Google Maps Pin: https://maps.app.goo.gl/ksBhgSgB8GVcbyWPA
 | `/book` (or `/qr`) | **Dedicated QR Scan & Book URL** — mobile-first, zero booking fee, Haircut & Shave slots from 8:00 AM |
 | `/track` | Private Customer Serial Lookup (Booking ID + Phone Number), Reschedule & Cancellation |
 | `/admin/login` | Protected Admin Dashboard Login |
-| `/admin` | Full Admin Dashboard (Overview, List + Calendar Appointments, Barbers, Services, Recharts Reports, Printable Shop QR Poster, Business Settings & Holidays) |
+| `/admin` | Full Admin & Mini-ERP Dashboard (Overview, List + Calendar Appointments, Income Ledger, Expense Manager, Staff Salary & Commission Payroll, P&L Reports, Barbers, Services, Printable Shop QR Poster, Business Settings & Holidays) |
 
 ---
 
@@ -47,6 +47,7 @@ When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are not configured, the ap
 2. In the **SQL Editor**, run:
    - [`supabase/migrations/0001_initial_schema.sql`](supabase/migrations/0001_initial_schema.sql)
    - [`supabase/migrations/0002_seed_data.sql`](supabase/migrations/0002_seed_data.sql)
+   - [`supabase/migrations/0003_erp_finance_schema.sql`](supabase/migrations/0003_erp_finance_schema.sql)
 3. In **Authentication → Users**, create Topon's admin email + password, copy the generated **User UID**, and run:
    ```sql
    insert into public.admin_users (user_id, email, role)

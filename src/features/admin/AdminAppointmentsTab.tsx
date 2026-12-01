@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { format, parseISO } from 'date-fns'
 import {
+  Banknote,
   Calendar,
   Check,
   Clock,
@@ -17,9 +18,11 @@ import type {
   BarberProfile,
   BusinessSettings,
   HolidayItem,
+  PaymentMethod,
   ServiceItem,
 } from '@/types'
 import { studioRepository } from '@/services/studioRepository'
+import { PAYMENT_METHODS } from '@/utils/erpEngine'
 import { generateDayTimeSlots, minutesToTime12 } from '@/utils/slotEngine'
 import { cn } from '@/utils/cn'
 
@@ -82,6 +85,19 @@ export function AdminAppointmentsTab({
   const [walkName, setWalkName] = useState('')
   const [walkPhone, setWalkPhone] = useState('')
   const [walkNotes, setWalkNotes] = useState('')
+
+  // Quick Log Sale modal from appointment
+  const [saleAppt, setSaleAppt] = useState<AppointmentRecord | null>(null)
+  const [saleAmount, setSaleAmount] = useState('150')
+  const [saleMethod, setSaleMethod] = useState<PaymentMethod>('cash')
+
+  const resolvedWalkServiceId = services.some((s) => s.id === walkServiceId)
+    ? walkServiceId
+    : (services[0]?.id ?? '')
+  const resolvedWalkBarberId =
+    walkBarberId === '' || barbers.some((b) => b.id === walkBarberId)
+      ? walkBarberId
+      : (barbers[0]?.id ?? '')
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -188,8 +204,8 @@ export function AdminAppointmentsTab({
     setBusyId('walkin')
     try {
       await studioRepository.createBooking({
-        serviceId: walkServiceId || services[0].id,
-        barberId: walkBarberId || null,
+        serviceId: resolvedWalkServiceId,
+        barberId: resolvedWalkBarberId || null,
         appointmentDate: walkDate,
         startMinute: walkStartMinute,
         customerName: walkName,
@@ -203,6 +219,41 @@ export function AdminAppointmentsTab({
       onRefresh()
     } catch (err) {
       setModalError(err instanceof Error ? err.message : 'Could not add appointment.')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const submitLogSale = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!saleAppt) return
+    const num = Number(saleAmount)
+    if (!Number.isFinite(num) || num <= 0) {
+      setModalError('Enter a valid amount in BDT.')
+      return
+    }
+    setBusyId(saleAppt.id)
+    setModalError(null)
+    try {
+      await studioRepository.addIncomeEntry({
+        entryDate: saleAppt.appointmentDate,
+        source: 'appointment',
+        category: saleAppt.serviceName,
+        barberId: saleAppt.barberId,
+        barberName: saleAppt.barberName,
+        appointmentId: saleAppt.id,
+        customerName: saleAppt.customerName,
+        amountBdt: num,
+        paymentMethod: saleMethod,
+        notes: `Serial ${saleAppt.bookingReference}`,
+      })
+      if (saleAppt.status !== 'completed') {
+        await studioRepository.updateAppointmentStatus(saleAppt.id, 'completed')
+      }
+      setSaleAppt(null)
+      onRefresh()
+    } catch (err) {
+      setModalError(err instanceof Error ? err.message : 'Could not log income.')
     } finally {
       setBusyId(null)
     }
@@ -371,6 +422,20 @@ export function AdminAppointmentsTab({
                       </td>
                       <td className="px-4 py-3.5 text-right">
                         <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setModalError(null)
+                              setSaleAmount('150')
+                              setSaleMethod('cash')
+                              setSaleAppt(appt)
+                            }}
+                            title="Log payment into Income Ledger"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#D4FF3F]/35 bg-[#D4FF3F]/10 px-2 py-1 font-grotesk text-[10px] font-bold text-[#D4FF3F] uppercase hover:bg-[#D4FF3F] hover:text-[#141413] cursor-pointer"
+                          >
+                            <Banknote className="h-3 w-3" />
+                            Log ৳
+                          </button>
                           <button
                             type="button"
                             onClick={() => setDetailAppt(appt)}
@@ -664,7 +729,7 @@ export function AdminAppointmentsTab({
               <div>
                 <label className="text-xs text-[#A8A29E]">Service</label>
                 <select
-                  value={walkServiceId}
+                  value={resolvedWalkServiceId}
                   onChange={(e) => setWalkServiceId(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-3 py-2 text-xs text-[#FAF7F2]"
                 >
@@ -678,7 +743,7 @@ export function AdminAppointmentsTab({
               <div>
                 <label className="text-xs text-[#A8A29E]">Barber</label>
                 <select
-                  value={walkBarberId}
+                  value={resolvedWalkBarberId}
                   onChange={(e) => setWalkBarberId(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-3 py-2 text-xs text-[#FAF7F2]"
                 >
@@ -761,6 +826,70 @@ export function AdminAppointmentsTab({
             >
               <Clock className="h-4 w-4" />
               Create Serial Booking
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* LOG PAYMENT INTO INCOME LEDGER MODAL */}
+      {saleAppt && (
+        <div
+          onClick={() => setSaleAppt(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E0E0D]/80 p-4 backdrop-blur-sm"
+        >
+          <form
+            onSubmit={submitLogSale}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm space-y-4 rounded-2xl border border-[#D4FF3F]/30 bg-[#1A1917] p-6"
+          >
+            <div className="flex items-center justify-between border-b border-[#F4EFE6]/10 pb-3">
+              <div>
+                <h3 className="font-clash text-xl font-semibold">Log Payment Received</h3>
+                <p className="text-xs text-[#93A88E]">
+                  {saleAppt.customerName} · {saleAppt.serviceName} ({saleAppt.barberName})
+                </p>
+              </div>
+              <button type="button" onClick={() => setSaleAppt(null)} className="cursor-pointer">
+                <X className="h-4 w-4 text-[#A8A29E]" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-[#A8A29E]">Amount Paid (BDT) *</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={saleAmount}
+                  onChange={(e) => setSaleAmount(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-3 py-2.5 font-grotesk text-base font-bold text-[#D4FF3F]"
+                />
+              </div>
+              <div>
+                <label className="text-xs text-[#A8A29E]">Payment Method</label>
+                <select
+                  value={saleMethod}
+                  onChange={(e) => setSaleMethod(e.target.value as PaymentMethod)}
+                  className="mt-1 w-full rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-3 py-2.5 text-xs text-[#FAF7F2]"
+                >
+                  {PAYMENT_METHODS.map((pm) => (
+                    <option key={pm.value} value={pm.value}>
+                      {pm.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {modalError && <p className="text-xs text-[#DA7859]">{modalError}</p>}
+
+            <button
+              type="submit"
+              disabled={busyId === saleAppt.id}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#D4FF3F] py-3 font-grotesk text-xs font-bold uppercase text-[#141413] cursor-pointer"
+            >
+              <Banknote className="h-4 w-4" />
+              Save Income &amp; Mark Completed
             </button>
           </form>
         </div>

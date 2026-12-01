@@ -12,6 +12,8 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react'
+import { LanguageToggle } from '@/components/LanguageToggle'
+import { useLanguage } from '@/i18n/LanguageContext'
 import {
   DEFAULT_BUSINESS_SETTINGS,
   INITIAL_BARBERS,
@@ -46,6 +48,7 @@ const STATUS_META: Record<AppointmentStatus, { label: string; color: string }> =
 }
 
 export function TrackBookingPage() {
+  const { tr } = useLanguage()
   const [searchParams] = useSearchParams()
   const invalidateStudio = useInvalidateStudio()
 
@@ -192,12 +195,15 @@ export function TrackBookingPage() {
             </div>
           </div>
 
-          <Link
-            to="/book"
-            className="rounded-full bg-[#C45D3E] px-4 py-2 font-grotesk text-[11px] font-bold tracking-[0.14em] text-[#FAF7F2] uppercase hover:bg-[#D4FF3F] hover:text-[#141413]"
-          >
-            New Booking
-          </Link>
+          <div className="flex items-center gap-2">
+            <LanguageToggle compact />
+            <Link
+              to="/book"
+              className="rounded-full bg-[#C45D3E] px-4 py-2 font-grotesk text-[11px] font-bold tracking-[0.12em] text-[#FAF7F2] uppercase hover:bg-[#D4FF3F] hover:text-[#141413]"
+            >
+              {tr('New Booking', 'নতুন বুকিং')}
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -208,11 +214,13 @@ export function TrackBookingPage() {
             Private Lookup · Booking ID + Phone Required
           </div>
           <h1 className="mt-3 font-clash text-3xl font-semibold text-[#FAF7F2]">
-            Track Your Serial
+            {tr('Track Your Serial', 'আপনার সিরিয়াল ট্র্যাক করুন')}
           </h1>
           <p className="mt-1.5 text-sm text-[#A8A29E]">
-            Check live appointment status, reschedule your slot, or cancel without exposing anyone
-            else&apos;s personal details.
+            {tr(
+              "Check live appointment status, reschedule your slot, or cancel without exposing anyone else's personal details.",
+              'বুকিং আইডি ও মোবাইল নম্বর দিয়ে আপনার সিরিয়ালের অবস্থা দেখুন, সময় পরিবর্তন করুন অথবা বাতিল করুন।'
+            )}
           </p>
 
           <form onSubmit={handleLookup} className="mt-6 space-y-4">

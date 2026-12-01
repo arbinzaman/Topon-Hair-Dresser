@@ -1,16 +1,28 @@
 import { format } from 'date-fns'
 import {
+  Banknote,
   CalendarCheck,
   CheckCircle2,
   Clock,
-  DollarSign,
   PlayCircle,
   QrCode,
+  Receipt,
   Scissors,
+  TrendingDown,
+  TrendingUp,
   Users,
-  XCircle,
+  Wallet,
 } from 'lucide-react'
-import type { AppointmentRecord, AppointmentStatus, BarberProfile, ServiceItem } from '@/types'
+import type {
+  AppointmentRecord,
+  AppointmentStatus,
+  BarberProfile,
+  ExpenseEntry,
+  IncomeEntry,
+  SalaryPayment,
+  ServiceItem,
+} from '@/types'
+import { computeErpSummary } from '@/utils/erpEngine'
 import { formatBdt } from '@/utils/format'
 import { minutesToTime12 } from '@/utils/slotEngine'
 
@@ -18,21 +30,33 @@ interface AdminOverviewTabProps {
   appointments: AppointmentRecord[]
   barbers: BarberProfile[]
   services: ServiceItem[]
+  incomes: IncomeEntry[]
+  expenses: ExpenseEntry[]
+  salaryPayments: SalaryPayment[]
   onQuickStatus: (id: string, status: AppointmentStatus) => Promise<void>
-  onOpenQrTab: () => void
-  onOpenAppointmentsTab: () => void
+  onOpenTab: (tab: 'appointments' | 'income' | 'expenses' | 'salary' | 'qr') => void
 }
 
 export function AdminOverviewTab({
   appointments,
   barbers,
   services,
+  incomes,
+  expenses,
+  salaryPayments,
   onQuickStatus,
-  onOpenQrTab,
-  onOpenAppointmentsTab,
+  onOpenTab,
 }: AdminOverviewTabProps) {
   const todayStr = format(new Date(), 'yyyy-MM-dd')
   const monthPrefix = todayStr.slice(0, 7)
+
+  const erp = computeErpSummary({
+    month: monthPrefix,
+    todayStr,
+    incomes,
+    expenses,
+    salaryPayments,
+  })
 
   const todayAppointments = appointments
     .filter((a) => a.appointmentDate === todayStr)
@@ -40,18 +64,8 @@ export function AdminOverviewTab({
 
   const pendingCount = appointments.filter((a) => a.status === 'pending').length
   const completedCount = appointments.filter((a) => a.status === 'completed').length
-  const cancelledCount = appointments.filter((a) => a.status === 'cancelled').length
   const activeBarbersCount = barbers.filter((b) => b.isActive).length
 
-  const todayRevenue = todayAppointments
-    .filter((a) => a.status === 'completed')
-    .reduce((sum, a) => sum + (a.priceBdt || 0), 0)
-
-  const monthlyRevenue = appointments
-    .filter((a) => a.appointmentDate.startsWith(monthPrefix) && a.status === 'completed')
-    .reduce((sum, a) => sum + (a.priceBdt || 0), 0)
-
-  // Compute popular service
   const serviceCounts = new Map<string, number>()
   for (const a of appointments) {
     if (a.status !== 'cancelled') {
@@ -64,51 +78,44 @@ export function AdminOverviewTab({
     {
       label: "Today's Serials",
       value: String(todayAppointments.length),
-      sub: format(new Date(), 'EEE, dd MMM'),
+      sub: `${pendingCount} pending · ${completedCount} completed`,
       icon: CalendarCheck,
+      accent: 'text-[#F4EFE6]',
+    },
+    {
+      label: "Today's Income",
+      value: formatBdt(erp.todayIncome),
+      sub: `Today's outflow: ${formatBdt(erp.todayExpenses)}`,
+      icon: TrendingUp,
       accent: 'text-[#D4FF3F]',
+    },
+    {
+      label: 'Monthly Income',
+      value: formatBdt(erp.totalIncome),
+      sub: format(new Date(), 'MMMM yyyy'),
+      icon: Banknote,
+      accent: 'text-[#FAF7F2]',
+    },
+    {
+      label: 'Monthly Expenses + Salary',
+      value: formatBdt(erp.totalOutflow),
+      sub: `Shop: ${formatBdt(erp.operatingExpenses)} · Staff: ${formatBdt(erp.salaryOutflow)}`,
+      icon: TrendingDown,
+      accent: 'text-rose-300',
+    },
+    {
+      label: 'Monthly Net Profit',
+      value: formatBdt(erp.netProfit),
+      sub: `Margin: ${erp.profitMarginPercent}%`,
+      icon: Wallet,
+      accent: erp.netProfit >= 0 ? 'text-[#D4FF3F]' : 'text-rose-300',
     },
     {
       label: 'Total Appointments',
       value: String(appointments.length),
-      sub: 'All recorded serials',
+      sub: 'All recorded bookings',
       icon: Clock,
-      accent: 'text-[#F4EFE6]',
-    },
-    {
-      label: 'Pending',
-      value: String(pendingCount),
-      sub: 'Awaiting confirmation',
-      icon: Clock,
-      accent: 'text-amber-300',
-    },
-    {
-      label: 'Completed',
-      value: String(completedCount),
-      sub: 'Finished cuts & shaves',
-      icon: CheckCircle2,
       accent: 'text-[#93A88E]',
-    },
-    {
-      label: 'Cancelled',
-      value: String(cancelledCount),
-      sub: 'Released slots',
-      icon: XCircle,
-      accent: 'text-rose-300',
-    },
-    {
-      label: "Today's Revenue",
-      value: formatBdt(todayRevenue),
-      sub: 'From completed services',
-      icon: DollarSign,
-      accent: 'text-[#DA7859]',
-    },
-    {
-      label: 'Monthly Revenue',
-      value: formatBdt(monthlyRevenue),
-      sub: format(new Date(), 'MMMM yyyy'),
-      icon: DollarSign,
-      accent: 'text-[#D4FF3F]',
     },
     {
       label: 'Active Barbers',
@@ -119,6 +126,13 @@ export function AdminOverviewTab({
         .join(' & '),
       icon: Users,
       accent: 'text-[#93A88E]',
+    },
+    {
+      label: 'Top Service',
+      value: popularServiceEntry ? popularServiceEntry[0] : services[0]?.name ?? 'Haircut',
+      sub: popularServiceEntry ? `${popularServiceEntry[1]} bookings` : 'Men’s core service',
+      icon: Scissors,
+      accent: 'text-[#DA7859]',
     },
   ]
 
@@ -139,16 +153,68 @@ export function AdminOverviewTab({
                 </span>
                 <Icon className={`h-4 w-4 ${kpi.accent}`} />
               </div>
-              <p className={`mt-3 font-clash text-3xl font-semibold ${kpi.accent}`}>{kpi.value}</p>
+              <p className={`mt-3 truncate font-clash text-2xl font-semibold sm:text-3xl ${kpi.accent}`}>
+                {kpi.value}
+              </p>
               <p className="mt-1 text-xs text-[#A8A29E]">{kpi.sub}</p>
             </div>
           )
         })}
       </div>
 
-      {/* Popular Service + Shop QR Shortcut */}
+      {/* Quick ERP Actions Strip */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <button
+          type="button"
+          onClick={() => onOpenTab('income')}
+          className="flex items-center justify-between rounded-2xl border border-[#D4FF3F]/25 bg-[#1A1917] px-5 py-4 text-left transition-colors hover:border-[#D4FF3F] cursor-pointer"
+        >
+          <div>
+            <p className="font-grotesk text-[10px] font-bold tracking-[0.16em] text-[#D4FF3F] uppercase">
+              Cash Register
+            </p>
+            <p className="mt-0.5 font-clash text-lg font-semibold text-[#FAF7F2]">
+              + Record Daily Sale
+            </p>
+          </div>
+          <Banknote className="h-5 w-5 text-[#D4FF3F]" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenTab('expenses')}
+          className="flex items-center justify-between rounded-2xl border border-[#C45D3E]/30 bg-[#1A1917] px-5 py-4 text-left transition-colors hover:border-[#C45D3E] cursor-pointer"
+        >
+          <div>
+            <p className="font-grotesk text-[10px] font-bold tracking-[0.16em] text-[#DA7859] uppercase">
+              Shop Costs
+            </p>
+            <p className="mt-0.5 font-clash text-lg font-semibold text-[#FAF7F2]">
+              + Log Shop Expense
+            </p>
+          </div>
+          <Receipt className="h-5 w-5 text-[#DA7859]" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenTab('salary')}
+          className="flex items-center justify-between rounded-2xl border border-[#7A8E76]/35 bg-[#1A1917] px-5 py-4 text-left transition-colors hover:border-[#93A88E] cursor-pointer"
+        >
+          <div>
+            <p className="font-grotesk text-[10px] font-bold tracking-[0.16em] text-[#93A88E] uppercase">
+              Payroll &amp; Advances
+            </p>
+            <p className="mt-0.5 font-clash text-lg font-semibold text-[#FAF7F2]">
+              Manage Staff Salary
+            </p>
+          </div>
+          <Wallet className="h-5 w-5 text-[#93A88E]" />
+        </button>
+      </div>
+
+      {/* Today's Queue + QR Poster */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Today's Live Queue */}
         <div className="rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] p-6 lg:col-span-8">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F4EFE6]/10 pb-4">
             <div>
@@ -159,7 +225,7 @@ export function AdminOverviewTab({
             </div>
             <button
               type="button"
-              onClick={onOpenAppointmentsTab}
+              onClick={() => onOpenTab('appointments')}
               className="rounded-full border border-[#F4EFE6]/15 px-3.5 py-1.5 font-grotesk text-[11px] font-semibold text-[#F4EFE6] uppercase hover:border-[#D4FF3F] hover:text-[#D4FF3F] cursor-pointer"
             >
               Manage All
@@ -179,7 +245,7 @@ export function AdminOverviewTab({
                   className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="flex h-11 w-11 flex-col items-center justify-center rounded-xl bg-[#C45D3E]/20 border border-[#C45D3E]/40 text-center">
+                    <div className="flex h-11 w-11 flex-col items-center justify-center rounded-xl border border-[#C45D3E]/40 bg-[#C45D3E]/20 text-center">
                       <span className="font-grotesk text-[9px] uppercase text-[#DA7859]">S#</span>
                       <span className="font-clash text-sm font-bold leading-none text-[#FAF7F2]">
                         {String(appt.serialNumber).padStart(2, '0')}
@@ -223,8 +289,9 @@ export function AdminOverviewTab({
                       <button
                         type="button"
                         onClick={() => onQuickStatus(appt.id, 'completed')}
-                        className="rounded-full bg-[#7A8E76] px-3 py-1 font-grotesk text-[10px] font-bold text-[#141413] uppercase cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#7A8E76] px-3 py-1 font-grotesk text-[10px] font-bold text-[#141413] uppercase cursor-pointer"
                       >
+                        <CheckCircle2 className="h-3 w-3" />
                         Complete
                       </button>
                     )}
@@ -238,26 +305,8 @@ export function AdminOverviewTab({
           )}
         </div>
 
-        {/* Right Side: Popular Services & QR Poster Quick Card */}
-        <div className="space-y-5 lg:col-span-4">
-          <div className="rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] p-6">
-            <div className="flex items-center justify-between">
-              <span className="font-grotesk text-xs font-bold tracking-[0.16em] text-[#93A88E] uppercase">
-                Popular Service
-              </span>
-              <Scissors className="h-4 w-4 text-[#C45D3E]" />
-            </div>
-            <p className="mt-3 font-clash text-2xl font-semibold text-[#FAF7F2]">
-              {popularServiceEntry ? popularServiceEntry[0] : services[0]?.name ?? 'Haircut'}
-            </p>
-            <p className="mt-1 text-xs text-[#A8A29E]">
-              {popularServiceEntry
-                ? `${popularServiceEntry[1]} bookings recorded`
-                : 'Ready to track popular men’s services as bookings arrive.'}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-[#D4FF3F]/25 bg-[#141413] p-6">
+        <div className="rounded-2xl border border-[#D4FF3F]/25 bg-[#141413] p-6 lg:col-span-4 flex flex-col justify-between">
+          <div>
             <div className="flex items-center gap-2 font-grotesk text-xs font-bold tracking-[0.16em] text-[#D4FF3F] uppercase">
               <QrCode className="h-4 w-4" />
               Customer QR Standee
@@ -266,17 +315,17 @@ export function AdminOverviewTab({
               Print Shop Booking QR
             </p>
             <p className="mt-1.5 text-xs leading-relaxed text-[#A8A29E]">
-              Place your printable QR poster on the shop mirror or entrance so walk-in customers
-              scan and grab their Haircut or Shave serial instantly.
+              Place your printable QR poster on the mirror or entrance so customers scan and reserve
+              their Haircut or Shave serial instantly.
             </p>
-            <button
-              type="button"
-              onClick={onOpenQrTab}
-              className="mt-4 w-full rounded-full bg-[#C45D3E] py-2.5 font-grotesk text-xs font-bold tracking-[0.14em] text-[#FAF7F2] uppercase hover:bg-[#D4FF3F] hover:text-[#141413] cursor-pointer"
-            >
-              Open Printable QR Poster
-            </button>
           </div>
+          <button
+            type="button"
+            onClick={() => onOpenTab('qr')}
+            className="mt-6 w-full rounded-full bg-[#C45D3E] py-3 font-grotesk text-xs font-bold tracking-[0.14em] text-[#FAF7F2] uppercase hover:bg-[#D4FF3F] hover:text-[#141413] cursor-pointer"
+          >
+            Open Printable QR Poster
+          </button>
         </div>
       </div>
     </div>

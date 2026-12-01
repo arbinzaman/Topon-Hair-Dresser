@@ -50,6 +50,15 @@
     font-family: var(--font-clash);
     letter-spacing: -0.025em;
   }
+
+  html[lang="bn"],
+  html[lang="bn"] body,
+  html[lang="bn"] h1,
+  html[lang="bn"] h2,
+  html[lang="bn"] h3 {
+    font-family: "Hind Siliguri", "DM Sans", sans-serif;
+    letter-spacing: 0;
+  }
 }
 
 /* Editorial subtle film grain overlay */

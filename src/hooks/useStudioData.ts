@@ -10,6 +10,10 @@ export const STUDIO_KEYS = {
   occupied: (dateStr: string, barberId: string | null) =>
     ['studio', 'occupied', dateStr, barberId ?? 'any'] as const,
   adminSession: ['studio', 'admin-session'] as const,
+  incomes: ['studio', 'erp', 'incomes'] as const,
+  expenses: ['studio', 'erp', 'expenses'] as const,
+  salaryConfigs: ['studio', 'erp', 'salary-configs'] as const,
+  salaryPayments: ['studio', 'erp', 'salary-payments'] as const,
 }
 
 export function useStudioSettings() {
@@ -62,6 +66,38 @@ export function useAdminSession() {
     queryKey: STUDIO_KEYS.adminSession,
     queryFn: () => studioRepository.getAdminSession(),
     retry: false,
+  })
+}
+
+export function useIncomeEntries(enabled = true) {
+  return useQuery({
+    queryKey: STUDIO_KEYS.incomes,
+    queryFn: () => studioRepository.getIncomeEntries(),
+    enabled,
+  })
+}
+
+export function useExpenseEntries(enabled = true) {
+  return useQuery({
+    queryKey: STUDIO_KEYS.expenses,
+    queryFn: () => studioRepository.getExpenseEntries(),
+    enabled,
+  })
+}
+
+export function useSalaryConfigs(enabled = true) {
+  return useQuery({
+    queryKey: STUDIO_KEYS.salaryConfigs,
+    queryFn: () => studioRepository.getSalaryConfigs(),
+    enabled,
+  })
+}
+
+export function useSalaryPayments(enabled = true) {
+  return useQuery({
+    queryKey: STUDIO_KEYS.salaryPayments,
+    queryFn: () => studioRepository.getSalaryPayments(),
+    enabled,
   })
 }
 

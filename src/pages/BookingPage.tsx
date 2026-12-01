@@ -21,6 +21,13 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react'
+import { LanguageToggle } from '@/components/LanguageToggle'
+import {
+  localizeBarberName,
+  localizeDayShort,
+  localizeServiceName,
+  useLanguage,
+} from '@/i18n/LanguageContext'
 import {
   DEFAULT_BUSINESS_SETTINGS,
   INITIAL_BARBERS,
@@ -65,6 +72,7 @@ const bookingFormSchema = z.object({
 type BookingFormValues = z.infer<typeof bookingFormSchema>
 
 export function BookingPage() {
+  const { tr, lang } = useLanguage()
   const [searchParams] = useSearchParams()
   const invalidateStudio = useInvalidateStudio()
 
@@ -73,7 +81,7 @@ export function BookingPage() {
   const { data: allBarbers = INITIAL_BARBERS } = useStudioBarbers()
   const { data: holidays = INITIAL_HOLIDAYS } = useStudioHolidays()
 
-  // Strictly show Haircut, Shave, Haircut & Shave (booking options) with ZERO pricing!
+  // Strictly Haircut, Shave, Haircut & Shave — NO PRICING!
   const bookingServices = useMemo(() => {
     const filtered = allServices.filter((s) => s.isActive && s.isBookingOption)
     return filtered.length > 0 ? filtered : allServices.filter((s) => s.isActive).slice(0, 3)
@@ -107,8 +115,10 @@ export function BookingPage() {
   useEffect(() => {
     if (urlBarber && activeBarbers.some((b) => b.id === urlBarber)) {
       setSelectedBarberId(urlBarber)
+    } else if (selectedBarberId && !activeBarbers.some((b) => b.id === selectedBarberId)) {
+      setSelectedBarberId(null)
     }
-  }, [activeBarbers, urlBarber])
+  }, [activeBarbers, urlBarber, selectedBarberId])
 
   const selectedService =
     bookingServices.find((s) => s.id === selectedServiceId) ?? bookingServices[0]
@@ -137,7 +147,6 @@ export function BookingPage() {
     })
   }, [selectedDate, selectedService, selectedBarberId, activeBarbers, settings, holidays, occupiedSlots])
 
-  // Clear slot selection if it becomes unavailable when changing date/barber/service
   useEffect(() => {
     if (selectedStartMinute === null) return
     const stillValid = slotResult.slots.some(
@@ -172,11 +181,11 @@ export function BookingPage() {
   const onSubmit = async (values: BookingFormValues) => {
     setSubmitError(null)
     if (!selectedService) {
-      setSubmitError('Please choose a service first.')
+      setSubmitError(tr('Please choose a service first.', 'অনুগ্রহ করে প্রথমে একটি সার্ভিস বেছে নিন।'))
       return
     }
     if (selectedStartMinute === null) {
-      setSubmitError('Please tap an available time slot first.')
+      setSubmitError(tr('Please tap an available time slot first.', 'অনুগ্রহ করে একটি খালি সময় বেছে নিন।'))
       return
     }
 
@@ -226,33 +235,34 @@ export function BookingPage() {
     <div className="min-h-screen bg-[#141413] text-[#F4EFE6]">
       {/* Compact QR-Friendly Mobile-First Top Bar */}
       <header className="sticky top-0 z-40 border-b border-[#F4EFE6]/10 bg-[#141413]/92 backdrop-blur-md">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3.5 sm:px-6">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <Link
               to="/"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#F4EFE6]/15 bg-[#1C1B19] text-[#F4EFE6] transition-colors hover:border-[#C45D3E]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#F4EFE6]/15 bg-[#1C1B19] text-[#F4EFE6] transition-colors hover:border-[#C45D3E]"
               aria-label="Back to homepage"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <div>
-              <p className="font-display text-sm font-bold tracking-[0.14em] text-[#FAF7F2]">
-                TOPON HAIR DRESSER
+              <p className="font-display text-xs sm:text-sm font-bold tracking-[0.12em] text-[#FAF7F2]">
+                {tr('TOPON HAIR DRESSER', 'তপন হেয়ার ড্রেসার')}
               </p>
-              <p className="font-grotesk text-[10px] tracking-[0.18em] text-[#93A88E] uppercase">
-                Men&apos;s Quick Serial Booking
+              <p className="font-grotesk text-[10px] tracking-[0.14em] text-[#93A88E] uppercase">
+                {tr("Men's Quick Serial Booking", 'দ্রুত সিরিয়াল বুকিং')}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
+            <LanguageToggle compact />
             <Link
               to="/track"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#F4EFE6]/15 px-3 py-1.5 font-grotesk text-[11px] font-semibold tracking-[0.1em] text-[#F4EFE6]/85 uppercase hover:border-[#D4FF3F] hover:text-[#D4FF3F]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#F4EFE6]/15 px-3 py-1.5 font-grotesk text-[11px] font-semibold tracking-[0.08em] text-[#F4EFE6]/85 uppercase hover:border-[#D4FF3F] hover:text-[#D4FF3F]"
             >
               <Search className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Track Serial</span>
-              <span className="sm:hidden">Track</span>
+              <span className="hidden sm:inline">{tr('Track Serial', 'সিরিয়াল দেখুন')}</span>
+              <span className="sm:hidden">{tr('Track', 'ট্র্যাক')}</span>
             </Link>
           </div>
         </div>
@@ -264,29 +274,31 @@ export function BookingPage() {
           <motion.section
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mx-auto max-w-xl rounded-[28px] border border-[#D4FF3F]/30 bg-[#1A1917] p-6 sm:p-8 shadow-2xl"
+            className="mx-auto max-w-xl rounded-[28px] border border-[#D4FF3F]/30 bg-[#1A1917] p-6 shadow-2xl sm:p-8"
           >
             <div className="flex flex-col items-center text-center">
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#D4FF3F] text-[#141413]">
                 <CheckCircle2 className="h-8 w-8" />
               </div>
-              <p className="mt-4 font-grotesk text-xs font-bold tracking-[0.2em] text-[#D4FF3F] uppercase">
-                Serial Confirmed · No Booking Fee
+              <p className="mt-4 font-grotesk text-xs font-bold tracking-[0.18em] text-[#D4FF3F] uppercase">
+                {tr('Serial Confirmed · No Booking Fee', 'সিরিয়াল কনফার্ম হয়েছে · কোনো বুকিং ফি নেই')}
               </p>
               <h1 className="mt-2 font-clash text-3xl font-semibold text-[#FAF7F2] sm:text-4xl">
-                You&apos;re On The Chair List!
+                {tr("You're On The Chair List!", 'আপনার সিরিয়াল বুক হয়েছে!')}
               </h1>
               <p className="mt-2 text-sm text-[#A8A29E]">
-                Save your Booking ID below. Show it at Topon Hair Dresser when you arrive.
+                {tr(
+                  'Save your Booking ID below. Show it at Topon Hair Dresser when you arrive.',
+                  'নিচের বুকিং আইডিটি সংরক্ষণ করুন এবং দোকানে এসে দেখান।'
+                )}
               </p>
             </div>
 
-            {/* Big Serial & Booking Reference Card */}
             <div className="mt-7 rounded-2xl border border-[#F4EFE6]/15 bg-[#141413] p-5">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F4EFE6]/10 pb-4">
                 <div>
-                  <p className="font-grotesk text-[10px] font-semibold tracking-[0.18em] text-[#93A88E] uppercase">
-                    Booking ID
+                  <p className="font-grotesk text-[10px] font-semibold tracking-[0.16em] text-[#93A88E] uppercase">
+                    {tr('Booking ID', 'বুকিং আইডি')}
                   </p>
                   <div className="mt-1 flex items-center gap-2">
                     <span className="font-grotesk text-xl font-bold tracking-wider text-[#FAF7F2]">
@@ -298,14 +310,14 @@ export function BookingPage() {
                       className="inline-flex items-center gap-1 rounded-full border border-[#F4EFE6]/15 px-2.5 py-1 font-grotesk text-[10px] font-semibold text-[#D4FF3F] uppercase hover:bg-[#F4EFE6]/10 cursor-pointer"
                     >
                       {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                      {copied ? 'Copied' : 'Copy'}
+                      {copied ? tr('Copied', 'কপি হয়েছে') : tr('Copy', 'কপি')}
                     </button>
                   </div>
                 </div>
 
                 <div className="rounded-xl bg-[#C45D3E] px-4 py-2 text-center">
-                  <p className="font-grotesk text-[10px] font-semibold tracking-[0.16em] text-[#FAF7F2]/85 uppercase">
-                    Daily Serial
+                  <p className="font-grotesk text-[10px] font-semibold tracking-[0.14em] text-[#FAF7F2]/85 uppercase">
+                    {tr('Daily Serial', 'দৈনিক সিরিয়াল')}
                   </p>
                   <p className="font-clash text-2xl font-bold text-[#FAF7F2]">
                     #{String(confirmedBooking.serialNumber).padStart(2, '0')}
@@ -315,32 +327,32 @@ export function BookingPage() {
 
               <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <dt className="font-grotesk text-[10px] tracking-[0.16em] text-[#A8A29E] uppercase">
-                    Service
+                  <dt className="font-grotesk text-[10px] tracking-[0.14em] text-[#A8A29E] uppercase">
+                    {tr('Service', 'সার্ভিস')}
                   </dt>
                   <dd className="mt-1 font-semibold text-[#FAF7F2]">
-                    {confirmedBooking.serviceName}
+                    {localizeServiceName(confirmedBooking.serviceName, lang)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-grotesk text-[10px] tracking-[0.16em] text-[#A8A29E] uppercase">
-                    Barber
+                  <dt className="font-grotesk text-[10px] tracking-[0.14em] text-[#A8A29E] uppercase">
+                    {tr('Barber', 'বারবার')}
                   </dt>
                   <dd className="mt-1 font-semibold text-[#FAF7F2]">
-                    {confirmedBooking.barberName}
+                    {localizeBarberName(confirmedBooking.barberName, lang)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-grotesk text-[10px] tracking-[0.16em] text-[#A8A29E] uppercase">
-                    Date
+                  <dt className="font-grotesk text-[10px] tracking-[0.14em] text-[#A8A29E] uppercase">
+                    {tr('Date', 'তারিখ')}
                   </dt>
                   <dd className="mt-1 font-semibold text-[#FAF7F2]">
                     {format(parseISO(confirmedBooking.appointmentDate), 'EEE, dd MMM yyyy')}
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-grotesk text-[10px] tracking-[0.16em] text-[#A8A29E] uppercase">
-                    Time Slot
+                  <dt className="font-grotesk text-[10px] tracking-[0.14em] text-[#A8A29E] uppercase">
+                    {tr('Time Slot', 'সময়')}
                   </dt>
                   <dd className="mt-1 font-semibold text-[#D4FF3F]">
                     {minutesToTime12(confirmedBooking.startMinute)} –{' '}
@@ -348,16 +360,16 @@ export function BookingPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-grotesk text-[10px] tracking-[0.16em] text-[#A8A29E] uppercase">
-                    Customer
+                  <dt className="font-grotesk text-[10px] tracking-[0.14em] text-[#A8A29E] uppercase">
+                    {tr('Customer', 'গ্রাহকের নাম')}
                   </dt>
                   <dd className="mt-1 font-semibold text-[#FAF7F2]">
                     {confirmedBooking.customerName}
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-grotesk text-[10px] tracking-[0.16em] text-[#A8A29E] uppercase">
-                    Phone
+                  <dt className="font-grotesk text-[10px] tracking-[0.14em] text-[#A8A29E] uppercase">
+                    {tr('Phone', 'মোবাইল')}
                   </dt>
                   <dd className="mt-1 font-semibold text-[#FAF7F2]">
                     {confirmedBooking.customerPhone}
@@ -366,7 +378,6 @@ export function BookingPage() {
               </dl>
             </div>
 
-            {/* Action Buttons */}
             <div className="mt-6 space-y-3">
               <a
                 href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
@@ -374,25 +385,25 @@ export function BookingPage() {
                 )}`}
                 target="_blank"
                 rel="noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#7A8E76] py-3.5 font-grotesk text-xs font-bold tracking-[0.14em] text-[#141413] uppercase transition-colors hover:bg-[#D4FF3F]"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#7A8E76] py-3.5 font-grotesk text-xs font-bold tracking-[0.12em] text-[#141413] uppercase transition-colors hover:bg-[#D4FF3F]"
               >
                 <MessageCircle className="h-4 w-4" />
-                Send Booking Ticket via WhatsApp
+                {tr('Send Booking Ticket via WhatsApp', 'হোয়াটসঅ্যাপে সিরিয়াল পাঠান')}
               </a>
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <Link
                   to={`/track?ref=${encodeURIComponent(confirmedBooking.bookingReference)}`}
-                  className="flex items-center justify-center gap-1.5 rounded-full border border-[#F4EFE6]/20 py-3 font-grotesk text-xs font-semibold tracking-[0.12em] text-[#F4EFE6] uppercase hover:border-[#F4EFE6]"
+                  className="flex items-center justify-center gap-1.5 rounded-full border border-[#F4EFE6]/20 py-3 font-grotesk text-xs font-semibold tracking-[0.1em] text-[#F4EFE6] uppercase hover:border-[#F4EFE6]"
                 >
-                  Track / Manage Booking
+                  {tr('Track / Manage Booking', 'বুকিং ট্র্যাক / বাতিল')}
                 </Link>
                 <button
                   type="button"
                   onClick={handleStartAnother}
-                  className="flex items-center justify-center gap-1.5 rounded-full border border-[#C45D3E]/50 bg-[#C45D3E]/15 py-3 font-grotesk text-xs font-semibold tracking-[0.12em] text-[#FAF7F2] uppercase hover:bg-[#C45D3E] cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 rounded-full border border-[#C45D3E]/50 bg-[#C45D3E]/15 py-3 font-grotesk text-xs font-semibold tracking-[0.1em] text-[#FAF7F2] uppercase hover:bg-[#C45D3E] cursor-pointer"
                 >
-                  Book Another Slot
+                  {tr('Book Another Slot', 'আরেকটি সিরিয়াল নিন')}
                 </button>
               </div>
             </div>
@@ -400,32 +411,38 @@ export function BookingPage() {
         ) : (
           /* ===================== SIMPLE QR BOOKING FLOW ===================== */
           <div className="space-y-7">
-            {/* Hero Intro Pill */}
             <div className="flex flex-col justify-between gap-4 rounded-[24px] border border-[#F4EFE6]/12 bg-[#1A1917] p-5 sm:flex-row sm:items-center sm:p-6">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#D4FF3F]/12 px-3 py-1 font-grotesk text-[10px] font-bold tracking-[0.18em] text-[#D4FF3F] uppercase">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#D4FF3F]/12 px-3 py-1 font-grotesk text-[10px] font-bold tracking-[0.16em] text-[#D4FF3F] uppercase">
                   <QrCode className="h-3.5 w-3.5" />
-                  QR Instant Slot Booking · Zero Service Charge
+                  {tr('QR Instant Slot Booking · Zero Service Charge', 'কিউআর ফ্রি সিরিয়াল বুকিং · কোনো চার্জ নেই')}
                 </div>
                 <h1 className="mt-2.5 font-clash text-3xl font-semibold text-[#FAF7F2] sm:text-4xl">
-                  Book Your Men&apos;s Serial
+                  {tr("Book Your Men's Serial", 'আপনার সিরিয়াল বুক করুন')}
                 </h1>
                 <p className="mt-1 text-sm text-[#A8A29E]">
-                  Pick Service → Barber → Date &amp; Time → Enter Name &amp; Phone. Done in 15
-                  seconds.
+                  {tr(
+                    'Pick Service → Barber → Date & Time → Enter Name & Phone. Done in 15 seconds.',
+                    'সার্ভিস → বারবার → তারিখ ও সময় → নাম ও মোবাইল নম্বর দিন। মাত্র ১৫ সেকেন্ডে সম্পন্ন।'
+                  )}
                 </p>
               </div>
               <div className="shrink-0 rounded-2xl border border-[#F4EFE6]/10 bg-[#141413] px-4 py-3 text-xs">
-                <p className="font-grotesk font-semibold text-[#93A88E] uppercase">Shop Timings</p>
-                <p className="mt-1 font-semibold text-[#FAF7F2]">
-                  Opens {minutesToTime12(Number(settings.openingTime.split(':')[0]) * 60)} All Day
+                <p className="font-grotesk font-semibold text-[#93A88E] uppercase">
+                  {tr('Shop Timings', 'দোকানের সময়')}
                 </p>
-                <p className="mt-0.5 text-[#DA7859]">Sunday Closed</p>
+                <p className="mt-1 font-semibold text-[#FAF7F2]">
+                  {tr(
+                    `Opens ${minutesToTime12(Number(settings.openingTime.split(':')[0]) * 60)} All Day`,
+                    'সকাল ৮:০০ টা থেকে সারাদিন'
+                  )}
+                </p>
+                <p className="mt-0.5 text-[#DA7859]">{tr('Sunday Closed', 'রবিবার বন্ধ')}</p>
               </div>
             </div>
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-7">
-              {/* STEP 1: SERVICE (Strictly Haircut / Shave / Haircut & Shave — NO PRICING!) */}
+              {/* STEP 1: SERVICE */}
               <section className="rounded-[24px] border border-[#F4EFE6]/12 bg-[#1A1917] p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
@@ -433,11 +450,11 @@ export function BookingPage() {
                       1
                     </span>
                     <h2 className="font-clash text-xl font-semibold text-[#FAF7F2]">
-                      Select Service
+                      {tr('Select Service', 'সার্ভিস বেছে নিন')}
                     </h2>
                   </div>
                   <span className="font-grotesk text-[11px] font-medium text-[#93A88E]">
-                    Men&apos;s Only · Free Online Booking
+                    {tr("Men's Only · Free Online Booking", 'পুরুষদের জন্য · ফ্রি বুকিং')}
                   </span>
                 </div>
 
@@ -469,7 +486,7 @@ export function BookingPage() {
                         </div>
                         <div className="mt-4">
                           <p className="font-clash text-xl font-semibold text-[#FAF7F2]">
-                            {service.name}
+                            {localizeServiceName(service.name, lang)}
                           </p>
                           <p className="mt-1 line-clamp-2 text-xs text-[#A8A29E]">
                             {service.description}
@@ -481,19 +498,18 @@ export function BookingPage() {
                 </div>
               </section>
 
-              {/* STEP 2: BARBER (Topon Roy, Diponkar Roy, or Any Available Barber) */}
+              {/* STEP 2: BARBER */}
               <section className="rounded-[24px] border border-[#F4EFE6]/12 bg-[#1A1917] p-5 sm:p-6">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#C45D3E] font-grotesk text-xs font-bold text-[#FAF7F2]">
                     2
                   </span>
                   <h2 className="font-clash text-xl font-semibold text-[#FAF7F2]">
-                    Choose Barber
+                    {tr('Choose Barber', 'বারবার বেছে নিন')}
                   </h2>
                 </div>
 
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  {/* Any Available Barber */}
                   <button
                     type="button"
                     onClick={() => setSelectedBarberId(null)}
@@ -509,9 +525,11 @@ export function BookingPage() {
                     </div>
                     <div>
                       <p className="font-clash text-base font-semibold text-[#FAF7F2]">
-                        Any Available
+                        {tr('Any Available', 'যেকোনো ফ্রি বারবার')}
                       </p>
-                      <p className="text-xs text-[#93A88E]">Fastest free chair</p>
+                      <p className="text-xs text-[#93A88E]">
+                        {tr('Fastest free chair', 'সবচেয়ে দ্রুত সিরিয়াল')}
+                      </p>
                     </div>
                   </button>
 
@@ -536,7 +554,7 @@ export function BookingPage() {
                         />
                         <div className="min-w-0">
                           <p className="truncate font-clash text-base font-semibold text-[#FAF7F2]">
-                            {barber.name}
+                            {localizeBarberName(barber.name, lang)}
                           </p>
                           <p className="truncate text-xs text-[#A8A29E]">{barber.role}</p>
                         </div>
@@ -546,7 +564,7 @@ export function BookingPage() {
                 </div>
               </section>
 
-              {/* STEP 3: DATE & ALL-DAY TIMINGS (8:00 AM START · SUNDAY OFF) */}
+              {/* STEP 3: DATE & ALL-DAY TIMINGS */}
               <section className="rounded-[24px] border border-[#F4EFE6]/12 bg-[#1A1917] p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
@@ -554,16 +572,15 @@ export function BookingPage() {
                       3
                     </span>
                     <h2 className="font-clash text-xl font-semibold text-[#FAF7F2]">
-                      Pick Date &amp; Time
+                      {tr('Pick Date & Time', 'তারিখ ও সময় বেছে নিন')}
                     </h2>
                   </div>
                   <span className="inline-flex items-center gap-1.5 font-grotesk text-xs text-[#A8A29E]">
                     <CalendarDays className="h-3.5 w-3.5 text-[#C45D3E]" />
-                    Sunday Closed
+                    {tr('Sunday Closed', 'রবিবার বন্ধ')}
                   </span>
                 </div>
 
-                {/* Scrollable Date Strip */}
                 <div className="mt-4 flex gap-2.5 overflow-x-auto pb-2">
                   {bookableDates.map((d) => {
                     const isSelected = selectedDate === d.dateStr
@@ -586,31 +603,30 @@ export function BookingPage() {
                         )}
                       >
                         <span className="font-grotesk text-[10px] font-bold tracking-wider uppercase">
-                          {d.dayShort}
+                          {localizeDayShort(d.dayShort, lang)}
                         </span>
                         <span className="mt-0.5 font-clash text-2xl font-bold leading-none">
                           {d.dayNum}
                         </span>
                         <span className="mt-1 font-grotesk text-[10px] uppercase">
-                          {d.isClosed ? 'Closed' : d.monthShort}
+                          {d.isClosed ? tr('Closed', 'বন্ধ') : d.monthShort}
                         </span>
                       </button>
                     )
                   })}
                 </div>
 
-                {/* All-Day Time Slots Grid */}
                 <div className="mt-6">
                   {slotResult.isClosedDay ? (
                     <div className="rounded-2xl border border-[#C45D3E]/40 bg-[#C45D3E]/12 p-5 text-center">
                       <p className="font-clash text-lg font-semibold text-[#FAF7F2]">
-                        Studio Closed on This Day
+                        {tr('Studio Closed on This Day', 'এই দিনে দোকান বন্ধ থাকে')}
                       </p>
                       <p className="mt-1 text-sm text-[#F4EFE6]/75">{slotResult.closedReason}</p>
                     </div>
                   ) : loadingSlots ? (
                     <div className="rounded-2xl border border-[#F4EFE6]/10 bg-[#141413] p-6 text-center text-sm text-[#A8A29E]">
-                      Checking live chair availability…
+                      {tr('Checking live chair availability…', 'খালি সময় যাচাই করা হচ্ছে…')}
                     </div>
                   ) : (
                     <div className="space-y-5">
@@ -618,17 +634,17 @@ export function BookingPage() {
                         [
                           {
                             key: 'morning',
-                            title: 'Morning (8:00 AM – 1:00 PM)',
+                            title: tr('Morning (8:00 AM – 1:00 PM)', 'সকাল (৮:০০ – দুপুর ১:০০)'),
                             items: groupedSlots.morning,
                           },
                           {
                             key: 'afternoon',
-                            title: 'Afternoon (1:30 PM – 5:30 PM)',
+                            title: tr('Afternoon (1:30 PM – 5:30 PM)', 'দুপুর ও বিকেল (১:৩০ – ৫:৩০)'),
                             items: groupedSlots.afternoon,
                           },
                           {
                             key: 'evening',
-                            title: 'Evening (6:00 PM – Closing)',
+                            title: tr('Evening (6:00 PM – Closing)', 'সন্ধ্যা ও রাত (৬:০০ – বন্ধ পর্যন্ত)'),
                             items: groupedSlots.evening,
                           },
                         ] as const
@@ -636,7 +652,7 @@ export function BookingPage() {
                         .filter((group) => group.items.length > 0)
                         .map((group) => (
                           <div key={group.key}>
-                            <p className="font-grotesk text-[11px] font-semibold tracking-[0.16em] text-[#93A88E] uppercase">
+                            <p className="font-grotesk text-[11px] font-semibold tracking-[0.14em] text-[#93A88E] uppercase">
                               {group.title}
                             </p>
                             <div className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
@@ -664,7 +680,9 @@ export function BookingPage() {
                                     </span>
                                     {!slot.available && (
                                       <span className="mt-0.5 text-[9px] uppercase no-underline">
-                                        {slot.reason === 'Time passed' ? 'Passed' : 'Booked'}
+                                        {slot.reason === 'Time passed'
+                                          ? tr('Passed', 'সময় শেষ')
+                                          : tr('Booked', 'বুকড')}
                                       </span>
                                     )}
                                   </button>
@@ -685,7 +703,7 @@ export function BookingPage() {
                     4
                   </span>
                   <h2 className="font-clash text-xl font-semibold text-[#FAF7F2]">
-                    Your Details
+                    {tr('Your Details', 'আপনার তথ্য দিন')}
                   </h2>
                 </div>
 
@@ -693,14 +711,14 @@ export function BookingPage() {
                   <div>
                     <label
                       htmlFor="customerName"
-                      className="block font-grotesk text-xs font-semibold tracking-[0.12em] text-[#F4EFE6]/85 uppercase"
+                      className="block font-grotesk text-xs font-semibold tracking-[0.1em] text-[#F4EFE6]/85 uppercase"
                     >
-                      Full Name *
+                      {tr('Full Name *', 'আপনার পূর্ণ নাম *')}
                     </label>
                     <input
                       id="customerName"
                       type="text"
-                      placeholder="e.g. Arbin Zaman"
+                      placeholder={tr('e.g. Arbin Zaman', 'যেমন: আরবিন জামান')}
                       {...register('customerName')}
                       className="mt-1.5 w-full rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-4 py-3 text-sm text-[#FAF7F2] placeholder-[#A8A29E]/50 focus:border-[#D4FF3F] focus:outline-none"
                     />
@@ -712,14 +730,14 @@ export function BookingPage() {
                   <div>
                     <label
                       htmlFor="customerPhone"
-                      className="block font-grotesk text-xs font-semibold tracking-[0.12em] text-[#F4EFE6]/85 uppercase"
+                      className="block font-grotesk text-xs font-semibold tracking-[0.1em] text-[#F4EFE6]/85 uppercase"
                     >
-                      Mobile Number *
+                      {tr('Mobile Number *', 'মোবাইল নম্বর *')}
                     </label>
                     <input
                       id="customerPhone"
                       type="tel"
-                      placeholder="e.g. 017XXXXXXXX"
+                      placeholder="017XXXXXXXX"
                       {...register('customerPhone')}
                       className="mt-1.5 w-full rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-4 py-3 text-sm text-[#FAF7F2] placeholder-[#A8A29E]/50 focus:border-[#D4FF3F] focus:outline-none"
                     />
@@ -731,65 +749,65 @@ export function BookingPage() {
                   <div>
                     <label
                       htmlFor="customerEmail"
-                      className="block font-grotesk text-xs font-semibold tracking-[0.12em] text-[#A8A29E] uppercase"
+                      className="block font-grotesk text-xs font-semibold tracking-[0.1em] text-[#A8A29E] uppercase"
                     >
-                      Email (Optional)
+                      {tr('Email (Optional)', 'ইমেইল (ঐচ্ছিক)')}
                     </label>
                     <input
                       id="customerEmail"
                       type="email"
-                      placeholder="Optional"
+                      placeholder={tr('Optional', 'ঐচ্ছিক')}
                       {...register('customerEmail')}
                       className="mt-1.5 w-full rounded-xl border border-[#F4EFE6]/12 bg-[#141413] px-4 py-3 text-sm text-[#FAF7F2] placeholder-[#A8A29E]/45 focus:border-[#D4FF3F] focus:outline-none"
                     />
-                    {errors.customerEmail && (
-                      <p className="mt-1 text-xs text-[#DA7859]">{errors.customerEmail.message}</p>
-                    )}
                   </div>
 
                   <div>
                     <label
                       htmlFor="notes"
-                      className="block font-grotesk text-xs font-semibold tracking-[0.12em] text-[#A8A29E] uppercase"
+                      className="block font-grotesk text-xs font-semibold tracking-[0.1em] text-[#A8A29E] uppercase"
                     >
-                      Style Note (Optional)
+                      {tr('Style Note (Optional)', 'স্টাইল নোট (ঐচ্ছিক)')}
                     </label>
                     <input
                       id="notes"
                       type="text"
-                      placeholder="e.g. Short fade, clean beard line"
+                      placeholder={tr('e.g. Short fade, clean beard line', 'যেমন: হালকা ফেড, ক্লিন শেভ')}
                       {...register('notes')}
                       className="mt-1.5 w-full rounded-xl border border-[#F4EFE6]/12 bg-[#141413] px-4 py-3 text-sm text-[#FAF7F2] placeholder-[#A8A29E]/45 focus:border-[#D4FF3F] focus:outline-none"
                     />
                   </div>
                 </div>
 
-                {/* Live Summary Bar & Confirm CTA */}
+                {/* Live Summary Bar */}
                 <div className="mt-6 rounded-2xl border border-[#F4EFE6]/12 bg-[#141413] p-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="space-y-0.5 text-xs">
-                      <p className="font-grotesk text-[10px] font-semibold tracking-[0.18em] text-[#93A88E] uppercase">
-                        Selected Serial Summary (No Online Charge)
+                      <p className="font-grotesk text-[10px] font-semibold tracking-[0.16em] text-[#93A88E] uppercase">
+                        {tr('Selected Serial Summary (No Online Charge)', 'নির্বাচিত সিরিয়ালের বিবরণ (কোনো অনলাইন ফি নেই)')}
                       </p>
                       <p className="font-clash text-lg font-semibold text-[#FAF7F2]">
-                        {selectedService?.name ?? 'Haircut'} ·{' '}
+                        {localizeServiceName(selectedService?.name ?? 'Haircut', lang)} ·{' '}
                         {selectedBarberId
-                          ? activeBarbers.find((b) => b.id === selectedBarberId)?.name
-                          : 'Any Available Barber'}
+                          ? localizeBarberName(
+                              activeBarbers.find((b) => b.id === selectedBarberId)?.name ?? '',
+                              lang
+                            )
+                          : tr('Any Available Barber', 'যেকোনো ফ্রি বারবার')}
                       </p>
                       <p className="text-[#A8A29E]">
                         {format(parseISO(selectedDate), 'EEE, dd MMM yyyy')} ·{' '}
                         <span className="font-semibold text-[#D4FF3F]">
                           {selectedStartMinute !== null
                             ? minutesToTime12(selectedStartMinute)
-                            : 'Select a time slot above'}
+                            : tr('Select a time slot above', 'উপর থেকে একটি সময় বেছে নিন')}
                         </span>
                       </p>
                     </div>
 
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#7A8E76]/15 px-3 py-1 font-grotesk text-[11px] font-semibold text-[#93A88E]">
                       <Sparkles className="h-3.5 w-3.5 text-[#D4FF3F]" />
-                      Free Serial Booking
+                      {tr('Free Serial Booking', 'ফ্রি সিরিয়াল')}
                     </span>
                   </div>
                 </div>
@@ -805,14 +823,16 @@ export function BookingPage() {
                   type="submit"
                   disabled={isSubmitting || selectedStartMinute === null}
                   className={cn(
-                    'mt-5 flex w-full items-center justify-center gap-2 rounded-full py-4 font-grotesk text-sm font-bold tracking-[0.14em] uppercase transition-all',
+                    'mt-5 flex w-full items-center justify-center gap-2 rounded-full py-4 font-grotesk text-sm font-bold tracking-[0.12em] uppercase transition-all',
                     isSubmitting || selectedStartMinute === null
                       ? 'bg-[#32302C] text-[#A8A29E] cursor-not-allowed'
                       : 'bg-[#C45D3E] text-[#FAF7F2] hover:bg-[#D4FF3F] hover:text-[#141413] cursor-pointer'
                   )}
                 >
                   <UserCheck className="h-4 w-4" />
-                  {isSubmitting ? 'Confirming Your Serial…' : 'Confirm Serial Slot'}
+                  {isSubmitting
+                    ? tr('Confirming Your Serial…', 'সিরিয়াল কনফার্ম হচ্ছে…')
+                    : tr('Confirm Serial Slot', 'সিরিয়াল কনফার্ম করুন')}
                 </button>
               </section>
             </form>

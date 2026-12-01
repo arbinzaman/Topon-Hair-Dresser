@@ -91,6 +91,9 @@ export function AdminQrPosterTab({ settings }: AdminQrPosterTabProps) {
         <p className="mt-5 font-clash text-xl font-semibold text-[#141413]">
           Skip The Queue — Book Your Chair Free
         </p>
+        <p className="mt-1 text-sm font-semibold text-[#C45D3E]">
+          কিউআর কোড স্ক্যান করে ফ্রি চুল কাটা বা শেভের সিরিয়াল নিন
+        </p>
         <p className="mt-1.5 text-xs text-[#5B564F]">
           1. Scan QR · 2. Choose Haircut or Shave · 3. Pick Topon or Diponkar · 4. Get Your Serial
         </p>

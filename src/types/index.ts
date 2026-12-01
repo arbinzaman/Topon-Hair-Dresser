@@ -165,3 +165,63 @@ export interface AdminUserSession {
   role: 'owner' | 'admin' | 'manager'
   mode: 'supabase' | 'local'
 }
+
+// ============================================================================
+// MINI-ERP: INCOME, EXPENSE & STAFF SALARY TYPES
+// ============================================================================
+
+export type PaymentMethod = 'cash' | 'bkash' | 'nagad' | 'rocket' | 'bank'
+
+export type IncomeSource = 'walk_in' | 'appointment' | 'product_sale' | 'other'
+
+export interface IncomeEntry {
+  id: string
+  entryDate: string // YYYY-MM-DD
+  source: IncomeSource
+  category: string // Haircut, Shave, Haircut & Shave, etc.
+  barberId: string | null
+  barberName: string
+  appointmentId?: string | null
+  customerName?: string | null
+  amountBdt: number
+  paymentMethod: PaymentMethod
+  notes?: string | null
+  createdAt: string
+}
+
+export interface ExpenseEntry {
+  id: string
+  entryDate: string // YYYY-MM-DD
+  category: string // Shop Rent, Electricity, Blades & Supplies, etc.
+  title: string
+  vendor?: string | null
+  amountBdt: number
+  paymentMethod: PaymentMethod
+  notes?: string | null
+  createdAt: string
+}
+
+export type StaffPayType = 'fixed_monthly' | 'commission' | 'hybrid'
+
+export interface StaffSalaryConfig {
+  barberId: string
+  payType: StaffPayType
+  baseMonthlySalaryBdt: number
+  commissionPercent: number
+}
+
+export type SalaryPaymentType = 'salary' | 'advance' | 'bonus' | 'commission_payout'
+
+export interface SalaryPayment {
+  id: string
+  barberId: string
+  barberName: string
+  salaryMonth: string // YYYY-MM
+  paymentDate: string // YYYY-MM-DD
+  paymentType: SalaryPaymentType
+  amountBdt: number
+  paymentMethod: PaymentMethod
+  notes?: string | null
+  createdAt: string
+}
+
