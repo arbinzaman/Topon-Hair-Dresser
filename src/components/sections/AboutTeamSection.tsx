@@ -31,15 +31,18 @@ export function AboutTeamSection({ barbers, settings }: AboutTeamSectionProps) {
             >
               <div className="relative overflow-hidden rounded-[26px] border border-[#F4EFE6]/12 bg-[#1C1B19]">
                 <img
-                  src="/images/studio-interior.jpg"
+                  src={settings.studioInteriorUrl || '/images/studio-interior.jpg'}
                   alt="Topon Hair Dresser men's barber studio atmosphere"
                   loading="lazy"
                   className="aspect-[16/10] w-full object-cover"
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F4EFE6]/10 bg-[#1A1917] px-5 py-3.5">
-                  <span className="inline-flex items-center gap-2 font-grotesk text-[11px] font-medium tracking-[0.14em] text-[#A8A29E] uppercase">
+                  <span className="inline-flex items-center gap-2 font-grotesk text-[11px] font-medium tracking-[0.12em] text-[#A8A29E] uppercase">
                     <MapPin className="h-3.5 w-3.5 text-[#C45D3E]" />
-                    {tr(settings.addressLine, 'নবগ্রাম, রূপগঞ্জ, নারায়ণগঞ্জ ১৪৬১')}
+                    {tr(
+                      settings.addressLine,
+                      'সিম ফেব্রিক্স গেট, ঠাকুরবাড়ির টেক, মুড়াপাড়া, রূপগঞ্জ, নারায়ণগঞ্জ-১৪৬৪'
+                    )}
                   </span>
                   <a
                     href={settings.shopPhotoMapsUrl}
@@ -69,8 +72,8 @@ export function AboutTeamSection({ barbers, settings }: AboutTeamSectionProps) {
               </h2>
               <p className="mt-6 text-base leading-relaxed text-[#F4EFE6]/75">
                 {tr(
-                  "Led by master barber Topon Roy alongside Diponkar Roy, Topon Hair Dresser is a dedicated men's barber shop in Nabagram, Rupganj built on clean precision and respect for your time.",
-                  'মাস্টার বারবার তপন রায় এবং দীপঙ্কর রায়ের তত্ত্বাবধানে নবগ্রাম, রূপগঞ্জে অবস্থিত তপন হেয়ার ড্রেসার শুধুমাত্র পুরুষদের জন্য নিখুঁত চুল কাটা ও শেভের বিশ্বস্ত প্রতিষ্ঠান।'
+                  "Led by master barber Topon Roy alongside Diponkar Roy, Topon Hair Dresser is a dedicated men's barber shop at Sim Fabrics Gate, Thakurbarir Tek, Murapara, Rupgonj built on clean precision and respect for your time.",
+                  'মাস্টার বারবার তপন রায় এবং দীপঙ্কর রায়ের তত্ত্বাবধানে সিম ফেব্রিক্স গেট, ঠাকুরবাড়ির টেক, মুড়াপাড়া, রূপগঞ্জে অবস্থিত তপন হেয়ার ড্রেসার শুধুমাত্র পুরুষদের জন্য নিখুঁত চুল কাটা ও শেভের বিশ্বস্ত প্রতিষ্ঠান।'
                 )}
               </p>
               <p className="mt-4 text-sm leading-relaxed text-[#A8A29E]">

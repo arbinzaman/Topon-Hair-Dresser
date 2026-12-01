@@ -11,8 +11,8 @@ import type {
 export const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
   shopName: 'TOPON HAIR DRESSER',
   tagline: "Premium Men's Barber Studio & Serial Booking",
-  addressLine: 'Nabagram, Rupganj, Narayanganj 1461',
-  areaCity: 'Narayanganj, Dhaka Division, Bangladesh',
+  addressLine: 'Sim Fabrics Gate, Thakurbarir Tek, Murapara, Rupgonj, Narayanganj-1464',
+  areaCity: 'Murapara, Rupgonj, Narayanganj-1464, Bangladesh',
   latitude: 23.788501,
   longitude: 90.536156,
   googleMapsUrl: 'https://maps.app.goo.gl/ksBhgSgB8GVcbyWPA',
@@ -33,7 +33,7 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
   openingHoursSummary: 'Sat, Mon – Fri: 8:00 AM – 10:00 PM (All-Day Cuts · Morning Start 8:00 AM)',
   weeklyOffSummary: 'Sunday: Closed (Weekly Off Day)',
   parkingInstructions:
-    'Easy roadside parking for motorcycles and cars directly outside Topon Hair Dresser in Nabagram, Rupganj.',
+    'Easy roadside parking for motorcycles and cars directly outside Sim Fabrics Gate, Thakurbarir Tek, Murapara.',
   cancellationPolicy:
     'Free cancellation or rescheduling up to 2 hours before your reserved serial slot. Simply use your Booking ID and Phone Number on the Track page.',
   cancellationNoticeHours: 2,
@@ -42,6 +42,9 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
   bufferMinutes: 5,
   slotIntervalMinutes: 30,
   showPublicPrices: false,
+  heroMainUrl: '/images/hero-main.jpg',
+  heroCraftUrl: '/images/hero-craft.jpg',
+  studioInteriorUrl: '/images/studio-interior.jpg',
   verifiedGoogleRating: null,
   verifiedGoogleReviewCount: null,
 }
@@ -252,31 +255,46 @@ export const DEMO_TESTIMONIALS: DemoTestimonial[] = [
   {
     id: 'demo-rev-1',
     clientName: 'Sample Client A.',
+    clientNameBn: 'নমুনা গ্রাহক ১',
     serviceTaken: 'Haircut & Shave',
+    serviceTakenBn: 'চুল কাটা ও শেভ',
     barberName: 'Topon Roy',
     quote:
       'Scanned the QR code, picked an 8:30 AM slot before work, and walked straight into the chair with zero waiting. Cleanest haircut and shave around.',
+    quoteBn:
+      'কিউআর কোড স্ক্যান করে অফিসের আগে সকাল ৮:৩০টার সিরিয়াল নিয়েছিলাম—এক মিনিটও অপেক্ষা করতে হয়নি। এলাকার সবচেয়ে পরিচ্ছন্ন চুল কাটা ও শেভ।',
     visitTag: 'Demo Review Preview',
+    visitTagBn: 'নমুনা রিভিউ',
     isDemo: true,
   },
   {
     id: 'demo-rev-2',
     clientName: 'Sample Client B.',
+    clientNameBn: 'নমুনা গ্রাহক ২',
     serviceTaken: 'Haircut',
+    serviceTakenBn: 'চুল কাটা',
     barberName: 'Diponkar Roy',
     quote:
       'Super easy serial booking from my phone. Both Topon and Diponkar take their time and never rush a fade or razor line-up.',
+    quoteBn:
+      'মোবাইল থেকেই খুব সহজে সিরিয়াল বুক করা যায়। তপন এবং দীপঙ্কর দুজনেই খুব যত্ন নিয়ে সময় দিয়ে চুল কাটেন, কখনো তাড়াহুড়ো করেন না।',
     visitTag: 'Demo Review Preview',
+    visitTagBn: 'নমুনা রিভিউ',
     isDemo: true,
   },
   {
     id: 'demo-rev-3',
     clientName: 'Sample Client C.',
+    clientNameBn: 'নমুনা গ্রাহক ৩',
     serviceTaken: 'Shave',
+    serviceTakenBn: 'শেভ',
     barberName: 'Topon Roy',
     quote:
       'Knowing my exact serial and time slot saves so much time on busy weekdays. Smooth straight-razor shave and great service every visit.',
+    quoteBn:
+      'ব্যস্ত দিনে নিজের সঠিক সিরিয়াল ও সময় আগে থেকেই জানা থাকায় অনেক সময় বাঁচে। প্রতিবারই দারুণ আরামদায়ক শেভ ও চমৎকার ব্যবহার পাই।',
     visitTag: 'Demo Review Preview',
+    visitTagBn: 'নমুনা রিভিউ',
     isDemo: true,
   },
 ]

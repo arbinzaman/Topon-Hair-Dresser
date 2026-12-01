@@ -196,25 +196,34 @@ export function AdminServicesTab({ services, onRefresh }: AdminServicesTabProps)
               </button>
             </div>
 
-            <div className="flex items-center gap-4">
-              <img
-                src={editing.imageUrl}
-                alt="Preview"
-                className="h-16 w-16 rounded-xl object-cover"
-              />
-              <label className="inline-flex items-center gap-2 rounded-full border border-[#F4EFE6]/20 bg-[#141413] px-4 py-2 font-grotesk text-xs font-semibold uppercase hover:border-[#D4FF3F] cursor-pointer">
-                <Upload className="h-3.5 w-3.5 text-[#D4FF3F]" />
-                {uploading ? 'Uploading…' : 'Upload Service Image'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0]
-                    if (f) handleImageUpload(f)
-                  }}
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-4">
+                <img
+                  src={editing.imageUrl}
+                  alt="Preview"
+                  className="h-16 w-16 rounded-xl object-cover"
                 />
-              </label>
+                <label className="inline-flex items-center gap-2 rounded-full border border-[#F4EFE6]/20 bg-[#141413] px-4 py-2 font-grotesk text-xs font-semibold uppercase hover:border-[#D4FF3F] cursor-pointer">
+                  <Upload className="h-3.5 w-3.5 text-[#D4FF3F]" />
+                  {uploading ? 'Uploading…' : 'Upload Service Image'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0]
+                      if (f) handleImageUpload(f)
+                    }}
+                  />
+                </label>
+              </div>
+              <input
+                type="text"
+                value={editing.imageUrl}
+                onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })}
+                placeholder="Or paste service image URL..."
+                className="w-full rounded-xl border border-[#F4EFE6]/12 bg-[#141413] px-3 py-2 text-xs text-[#FAF7F2]"
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3">

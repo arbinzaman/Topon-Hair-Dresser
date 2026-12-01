@@ -14,12 +14,22 @@ import {
   INITIAL_BARBERS,
   INITIAL_SERVICES,
 } from '@/data/studioPreviewData'
-import { useStudioBarbers, useStudioServices, useStudioSettings } from '@/hooks/useStudioData'
+import {
+  useCustomerReviews,
+  useGalleryItems,
+  useInvalidateStudio,
+  useStudioBarbers,
+  useStudioServices,
+  useStudioSettings,
+} from '@/hooks/useStudioData'
 
 export function HomePage() {
+  const invalidateStudio = useInvalidateStudio()
   const { data: settings = DEFAULT_BUSINESS_SETTINGS } = useStudioSettings()
   const { data: services = INITIAL_SERVICES } = useStudioServices()
   const { data: barbers = INITIAL_BARBERS } = useStudioBarbers()
+  const { data: galleryItems = GALLERY_ITEMS } = useGalleryItems()
+  const { data: customerReviews = [] } = useCustomerReviews()
 
   const activeServiceCount = services.filter((s) => s.isActive).length
 
@@ -28,12 +38,17 @@ export function HomePage() {
       <Navbar />
 
       <main>
-        <HeroSection />
+        <HeroSection settings={settings} />
         <CredibilitySection settings={settings} serviceCount={activeServiceCount} />
         <ServicesSection services={services} settings={settings} />
         <AboutTeamSection barbers={barbers} settings={settings} />
-        <GallerySection items={GALLERY_ITEMS} settings={settings} />
-        <TestimonialsSection testimonials={DEMO_TESTIMONIALS} />
+        <GallerySection items={galleryItems} settings={settings} />
+        <TestimonialsSection
+          testimonials={DEMO_TESTIMONIALS}
+          realReviews={customerReviews}
+          barbers={barbers}
+          onReviewSubmitted={invalidateStudio}
+        />
         <ContactSection settings={settings} />
       </main>
 

@@ -18,7 +18,10 @@ export function Footer({ settings, services }: FooterProps) {
         <div className="flex flex-col justify-between gap-6 border-b border-[#F4EFE6]/12 pb-12 lg:flex-row lg:items-end">
           <div>
             <p className="font-grotesk text-xs font-semibold tracking-[0.22em] text-[#C45D3E] uppercase">
-              {tr("Men's Barber Studio · Nabagram, Rupganj", 'পুরুষদের সেলুন · নবগ্রাম, রূপগঞ্জ')}
+              {tr(
+                "Men's Barber Studio · Murapara, Rupgonj",
+                'পুরুষদের সেলুন · মুড়াপাড়া, রূপগঞ্জ'
+              )}
             </p>
             <p className="mt-2 font-display text-4xl font-extrabold tracking-tight text-[#F4EFE6] sm:text-6xl lg:text-7xl">
               {tr('TOPON HAIR DRESSER', 'তপন হেয়ার ড্রেসার')}
@@ -91,7 +94,12 @@ export function Footer({ settings, services }: FooterProps) {
                   {tr('Phone / WhatsApp:', 'ফোন / হোয়াটসঅ্যাপ:')} {settings.phoneDisplay}
                 </a>
               </p>
-              <p>{tr(settings.addressLine, 'নবগ্রাম, রূপগঞ্জ, নারায়ণগঞ্জ ১৪৬১')}</p>
+              <p>
+                {tr(
+                  settings.addressLine,
+                  'সিম ফেব্রিক্স গেট, ঠাকুরবাড়ির টেক, মুড়াপাড়া, রূপগঞ্জ, নারায়ণগঞ্জ-১৪৬৪'
+                )}
+              </p>
             </div>
           </div>
 
@@ -169,7 +177,10 @@ export function Footer({ settings, services }: FooterProps) {
             {tr("Topon Hair Dresser. Men's Barber Studio.", 'তপন হেয়ার ড্রেসার। সর্বস্বত্ব সংরক্ষিত।')}
           </p>
           <p className="font-grotesk tracking-[0.1em] uppercase text-[#A8A29E]/75">
-            {tr('Topon Roy & Diponkar Roy · Nabagram, Rupganj', 'তপন রায় ও দীপঙ্কর রায় · নবগ্রাম, রূপগঞ্জ')}
+            {tr(
+              'Topon Roy · Sim Fabrics Gate, Murapara, Rupgonj',
+              'তপন রায় · সিম ফেব্রিক্স গেট, মুড়াপাড়া, রূপগঞ্জ'
+            )}
           </p>
         </div>
       </div>

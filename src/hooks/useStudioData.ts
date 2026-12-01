@@ -14,6 +14,8 @@ export const STUDIO_KEYS = {
   expenses: ['studio', 'erp', 'expenses'] as const,
   salaryConfigs: ['studio', 'erp', 'salary-configs'] as const,
   salaryPayments: ['studio', 'erp', 'salary-payments'] as const,
+  gallery: ['studio', 'gallery'] as const,
+  reviews: ['studio', 'reviews'] as const,
 }
 
 export function useStudioSettings() {
@@ -98,6 +100,20 @@ export function useSalaryPayments(enabled = true) {
     queryKey: STUDIO_KEYS.salaryPayments,
     queryFn: () => studioRepository.getSalaryPayments(),
     enabled,
+  })
+}
+
+export function useGalleryItems() {
+  return useQuery({
+    queryKey: STUDIO_KEYS.gallery,
+    queryFn: () => studioRepository.getGalleryItems(),
+  })
+}
+
+export function useCustomerReviews() {
+  return useQuery({
+    queryKey: STUDIO_KEYS.reviews,
+    queryFn: () => studioRepository.getCustomerReviews(),
   })
 }
 

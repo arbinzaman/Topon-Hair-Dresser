@@ -72,10 +72,13 @@ export function ContactSection({ settings }: ContactSectionProps) {
                     {tr('Shop Address', 'দোকানের ঠিকানা')}
                   </div>
                   <p className="mt-3 font-clash text-lg font-semibold text-[#161513]">
-                    {tr(settings.addressLine, 'নবগ্রাম, রূপগঞ্জ, নারায়ণগঞ্জ ১৪৬১')}
+                    {tr(
+                      settings.addressLine,
+                      'সিম ফেব্রিক্স গেট, ঠাকুরবাড়ির টেক, মুড়াপাড়া, রূপগঞ্জ, নারায়ণগঞ্জ-১৪৬৪'
+                    )}
                   </p>
                   <p className="mt-1 text-sm text-[#5B564F]">
-                    {tr(settings.areaCity, 'নারায়ণগঞ্জ, ঢাকা বিভাগ, বাংলাদেশ')}
+                    {tr(settings.areaCity, 'মুড়াপাড়া, রূপগঞ্জ, নারায়ণগঞ্জ-১৪৬৪, বাংলাদেশ')}
                   </p>
                   <a
                     href={settings.googleMapsUrl}
@@ -177,7 +180,7 @@ export function ContactSection({ settings }: ContactSectionProps) {
                 <p className="mt-2.5 text-xs leading-relaxed text-[#5B564F]">
                   {tr(
                     settings.parkingInstructions,
-                    'নবগ্রাম, রূপগঞ্জে দোকানের সামনেই মোটরসাইকেল ও গাড়ি পার্কিংয়ের সহজ ব্যবস্থা রয়েছে।'
+                    'সিম ফেব্রিক্স গেট, ঠাকুরবাড়ির টেক, মুড়াপাড়ায় দোকানের সামনেই মোটরসাইকেল ও গাড়ি পার্কিংয়ের সহজ ব্যবস্থা রয়েছে।'
                   )}
                 </p>
               </div>
@@ -201,7 +204,7 @@ export function ContactSection({ settings }: ContactSectionProps) {
             <div className="flex min-h-[340px] flex-1 flex-col overflow-hidden rounded-[24px] border border-[#161513]/15 bg-[#E8DFD1]">
               <div className="flex items-center justify-between border-b border-[#161513]/12 bg-[#FAF7F2] px-5 py-3">
                 <span className="font-grotesk text-[11px] font-semibold tracking-[0.12em] text-[#5B564F] uppercase">
-                  {tr('Nabagram, Rupganj · Exact Shop Pin', 'নবগ্রাম, রূপগঞ্জ · দোকানের লোকেশন')}
+                  {tr('Sim Fabrics Gate, Murapara · Shop Pin', 'সিম ফেব্রিক্স গেট, মুড়াপাড়া · ম্যাপ')}
                 </span>
                 <span className="rounded-full bg-[#141413] px-2.5 py-0.5 font-grotesk text-[10px] font-semibold text-[#D4FF3F]">
                   23.7885° N, 90.5362° E

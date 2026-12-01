@@ -2,6 +2,7 @@ import { format } from 'date-fns'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import {
   DEFAULT_BUSINESS_SETTINGS,
+  GALLERY_ITEMS,
   INITIAL_APPOINTMENTS,
   INITIAL_BARBERS,
   INITIAL_HOLIDAYS,
@@ -14,7 +15,9 @@ import type {
   BarberProfile,
   BusinessSettings,
   CreateBookingInput,
+  CustomerReview,
   ExpenseEntry,
+  GalleryItem,
   HolidayItem,
   IncomeEntry,
   IncomeSource,
@@ -45,6 +48,8 @@ const STORAGE_KEYS = {
   expenses: 'topon_studio_erp_expenses_v1',
   salaryConfigs: 'topon_studio_erp_salary_configs_v1',
   salaryPayments: 'topon_studio_erp_salary_payments_v1',
+  gallery: 'topon_studio_gallery_v1',
+  reviews: 'topon_studio_customer_reviews_v1',
 }
 
 const DEFAULT_SALARY_CONFIGS: StaffSalaryConfig[] = [
@@ -139,6 +144,11 @@ function mapSupabaseSettings(row: Record<string, unknown>): BusinessSettings {
     bufferMinutes: Number(row.buffer_minutes ?? 5),
     slotIntervalMinutes: Number(row.slot_interval_minutes ?? 30),
     showPublicPrices: Boolean(row.show_public_prices ?? false),
+    heroMainUrl: String(row.hero_main_url ?? DEFAULT_BUSINESS_SETTINGS.heroMainUrl),
+    heroCraftUrl: String(row.hero_craft_url ?? DEFAULT_BUSINESS_SETTINGS.heroCraftUrl),
+    studioInteriorUrl: String(
+      row.studio_interior_url ?? DEFAULT_BUSINESS_SETTINGS.studioInteriorUrl
+    ),
     verifiedGoogleRating:
       row.verified_google_rating !== null && row.verified_google_rating !== undefined
         ? Number(row.verified_google_rating)
@@ -235,6 +245,9 @@ export const studioRepository = {
         slot_interval_minutes: next.slotIntervalMinutes,
         cancellation_notice_hours: next.cancellationNoticeHours,
         show_public_prices: next.showPublicPrices,
+        hero_main_url: next.heroMainUrl,
+        hero_craft_url: next.heroCraftUrl,
+        studio_interior_url: next.studioInteriorUrl,
         cancellation_policy: next.cancellationPolicy,
         parking_instructions: next.parkingInstructions,
         years_of_experience: next.yearsOfExperience,
@@ -1326,5 +1339,198 @@ export const studioRepository = {
       STORAGE_KEYS.salaryPayments,
       existing.filter((p) => p.id !== id)
     )
+  },
+
+  // ==================== GALLERY / STUDIO PHOTOS ====================
+  async getGalleryItems(): Promise<GalleryItem[]> {
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('gallery_items')
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false })
+      if (!error && data && data.length > 0) {
+        return data.map((r: Record<string, unknown>) => ({
+          id: String(r.id),
+          title: String(r.title),
+          category: (r.category as GalleryItem['category']) ?? 'haircut',
+          imageUrl: String(r.image_url),
+          barberName: String(r.barber_name ?? 'Topon Roy'),
+          caption: String(r.caption ?? ''),
+          isBeforeAfter: Boolean(r.is_before_after ?? false),
+          beforeNote: r.before_note ? String(r.before_note) : undefined,
+          afterNote: r.after_note ? String(r.after_note) : undefined,
+          aspect: (r.aspect as GalleryItem['aspect']) ?? 'tall',
+        }))
+      }
+    }
+    return readLocal<GalleryItem[]>(STORAGE_KEYS.gallery, GALLERY_ITEMS)
+  },
+
+  async upsertGalleryItem(item: GalleryItem): Promise<GalleryItem> {
+    if (supabase) {
+      const isExistingUuid =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.id)
+      const payload = {
+        ...(isExistingUuid ? { id: item.id } : {}),
+        title: item.title.trim(),
+        category: item.category,
+        image_url: item.imageUrl.trim(),
+        barber_name: item.barberName.trim() || 'Topon Roy',
+        caption: item.caption.trim(),
+        is_before_after: Boolean(item.isBeforeAfter),
+        before_note: item.beforeNote?.trim() || null,
+        after_note: item.afterNote?.trim() || null,
+        aspect: item.aspect,
+      }
+      const { data, error } = await supabase
+        .from('gallery_items')
+        .upsert(payload)
+        .select()
+        .single()
+      if (error) throw new Error(error.message)
+      return {
+        id: String(data.id),
+        title: String(data.title),
+        category: data.category as GalleryItem['category'],
+        imageUrl: String(data.image_url),
+        barberName: String(data.barber_name),
+        caption: String(data.caption ?? ''),
+        isBeforeAfter: Boolean(data.is_before_after),
+        beforeNote: data.before_note ? String(data.before_note) : undefined,
+        afterNote: data.after_note ? String(data.after_note) : undefined,
+        aspect: data.aspect as GalleryItem['aspect'],
+      }
+    }
+
+    const list = readLocal<GalleryItem[]>(STORAGE_KEYS.gallery, GALLERY_ITEMS)
+    const idx = list.findIndex((g) => g.id === item.id)
+    const next = idx >= 0 ? list.map((g) => (g.id === item.id ? item : g)) : [item, ...list]
+    writeLocal(STORAGE_KEYS.gallery, next)
+    return item
+  },
+
+  async deleteGalleryItem(id: string): Promise<void> {
+    if (supabase) {
+      const { error } = await supabase.from('gallery_items').delete().eq('id', id)
+      if (error) throw new Error(error.message)
+      return
+    }
+    const list = readLocal<GalleryItem[]>(STORAGE_KEYS.gallery, GALLERY_ITEMS)
+    writeLocal(
+      STORAGE_KEYS.gallery,
+      list.filter((g) => g.id !== id)
+    )
+  },
+
+  // ==================== REAL CUSTOMER REVIEWS ====================
+  async getCustomerReviews(): Promise<CustomerReview[]> {
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('customer_reviews')
+        .select('*')
+        .order('created_at', { ascending: false })
+      if (!error && data) {
+        return data.map((r: Record<string, unknown>) => ({
+          id: String(r.id),
+          clientName: String(r.client_name),
+          serviceTaken: String(r.service_taken ?? 'Haircut'),
+          barberName: String(r.barber_name ?? 'Topon Roy'),
+          rating: Number(r.rating ?? 5),
+          quote: String(r.quote),
+          isApproved: Boolean(r.is_approved ?? true),
+          createdAt: String(r.created_at),
+        }))
+      }
+    }
+    return readLocal<CustomerReview[]>(STORAGE_KEYS.reviews, [])
+  },
+
+  async submitCustomerReview(input: {
+    clientName: string
+    serviceTaken: string
+    barberName: string
+    rating: number
+    quote: string
+  }): Promise<CustomerReview> {
+    if (input.clientName.trim().length < 2) throw new Error('Please enter your name.')
+    if (input.quote.trim().length < 6) throw new Error('Please write a short review (at least 6 characters).')
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('customer_reviews')
+        .insert({
+          client_name: input.clientName.trim(),
+          service_taken: input.serviceTaken,
+          barber_name: input.barberName,
+          rating: Math.min(5, Math.max(1, Math.round(input.rating))),
+          quote: input.quote.trim(),
+          is_approved: true,
+        })
+        .select()
+        .single()
+      if (error) throw new Error(error.message)
+      return {
+        id: String(data.id),
+        clientName: String(data.client_name),
+        serviceTaken: String(data.service_taken),
+        barberName: String(data.barber_name),
+        rating: Number(data.rating),
+        quote: String(data.quote),
+        isApproved: Boolean(data.is_approved),
+        createdAt: String(data.created_at),
+      }
+    }
+
+    const created: CustomerReview = {
+      id: `rev-${Date.now()}`,
+      clientName: input.clientName.trim(),
+      serviceTaken: input.serviceTaken,
+      barberName: input.barberName,
+      rating: Math.min(5, Math.max(1, Math.round(input.rating))),
+      quote: input.quote.trim(),
+      isApproved: true,
+      createdAt: new Date().toISOString(),
+    }
+    const existing = readLocal<CustomerReview[]>(STORAGE_KEYS.reviews, [])
+    writeLocal(STORAGE_KEYS.reviews, [created, ...existing])
+    return created
+  },
+
+  async updateReviewApproval(id: string, isApproved: boolean): Promise<void> {
+    if (supabase) {
+      const { error } = await supabase
+        .from('customer_reviews')
+        .update({ is_approved: isApproved })
+        .eq('id', id)
+      if (error) throw new Error(error.message)
+      return
+    }
+    const existing = readLocal<CustomerReview[]>(STORAGE_KEYS.reviews, [])
+    writeLocal(
+      STORAGE_KEYS.reviews,
+      existing.map((r) => (r.id === id ? { ...r, isApproved } : r))
+    )
+  },
+
+  async deleteCustomerReview(id: string): Promise<void> {
+    if (supabase) {
+      const { error } = await supabase.from('customer_reviews').delete().eq('id', id)
+      if (error) throw new Error(error.message)
+      return
+    }
+    const existing = readLocal<CustomerReview[]>(STORAGE_KEYS.reviews, [])
+    writeLocal(
+      STORAGE_KEYS.reviews,
+      existing.filter((r) => r.id !== id)
+    )
+  },
+
+  async changeAdminPassword(newPassword: string): Promise<void> {
+    if (newPassword.length < 6) throw new Error('Password must be at least 6 characters.')
+    if (!supabase) {
+      throw new Error('Password change requires connected Supabase Auth.')
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    if (error) throw new Error(error.message)
   },
 }

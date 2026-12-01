@@ -2,8 +2,13 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowDownRight, ArrowUpRight, Clock, QrCode, Scissors } from 'lucide-react'
 import { useLanguage } from '@/i18n/LanguageContext'
+import type { BusinessSettings } from '@/types'
 
-export function HeroSection() {
+interface HeroSectionProps {
+  settings: BusinessSettings
+}
+
+export function HeroSection({ settings }: HeroSectionProps) {
   const { tr, lang } = useLanguage()
 
   const marqueeItems =
@@ -74,8 +79,8 @@ export function HeroSection() {
 
             <p className="mt-8 max-w-xl text-base leading-relaxed text-[#F4EFE6]/75 sm:text-lg">
               {tr(
-                "Dedicated exclusively to men's barbering in Nabagram, Rupganj. Book your Haircut or Shave serial online with Topon Roy or Diponkar Roy — no service booking fee, no long queues, just sharp cuts from 8:00 AM all day.",
-                'নবগ্রাম, রূপগঞ্জে শুধুমাত্র পুরুষদের জন্য আধুনিক হেয়ার ড্রেসার। তপন রায় অথবা দীপঙ্কর রায়ের সাথে অনলাইনে ফ্রি চুল কাটা বা শেভের সিরিয়াল বুক করুন — কোনো অতিরিক্ত চার্জ বা লম্বা লাইন ছাড়াই সকাল ৮:০০ টা থেকে সারাদিন।'
+                "Dedicated exclusively to men's barbering at Sim Fabrics Gate, Thakurbarir Tek, Murapara, Rupgonj. Book your Haircut or Shave serial online with Topon Roy or Diponkar Roy — no service booking fee, no long queues, just sharp cuts from 8:00 AM all day.",
+                'সিম ফেব্রিক্স গেট, ঠাকুরবাড়ির টেক, মুড়াপাড়া, রূপগঞ্জে শুধুমাত্র পুরুষদের জন্য আধুনিক হেয়ার ড্রেসার। তপন রায় অথবা দীপঙ্কর রায়ের সাথে অনলাইনে ফ্রি চুল কাটা বা শেভের সিরিয়াল বুক করুন — কোনো অতিরিক্ত চার্জ বা লম্বা লাইন ছাড়াই সকাল ৮:০০ টা থেকে সারাদিন।'
               )}
             </p>
 
@@ -162,7 +167,7 @@ export function HeroSection() {
 
               <div className="relative overflow-hidden rounded-tl-[88px] rounded-tr-[20px] rounded-br-[20px] rounded-bl-[20px] border border-[#F4EFE6]/12 bg-[#1C1B19] shadow-2xl">
                 <img
-                  src="/images/hero-main.jpg"
+                  src={settings.heroMainUrl || '/images/hero-main.jpg'}
                   alt="Men's textured crop and crisp skin fade at Topon Hair Dresser barber studio"
                   className="aspect-[3/4] w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
                 />
@@ -197,7 +202,7 @@ export function HeroSection() {
               >
                 <div className="overflow-hidden rounded-xl">
                   <img
-                    src="/images/hero-craft.jpg"
+                    src={settings.heroCraftUrl || '/images/hero-craft.jpg'}
                     alt="Precision men's shear work at Topon Hair Dresser"
                     className="aspect-[4/3] w-full object-cover"
                     loading="lazy"

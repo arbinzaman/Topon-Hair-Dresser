@@ -219,26 +219,35 @@ export function AdminBarbersTab({ barbers, onRefresh }: AdminBarbersTabProps) {
               </button>
             </div>
 
-            {/* Photo Upload */}
-            <div className="flex items-center gap-4">
-              <img
-                src={editing.photoUrl}
-                alt="Preview"
-                className="h-16 w-16 rounded-xl object-cover object-top"
-              />
-              <label className="inline-flex items-center gap-2 rounded-full border border-[#F4EFE6]/20 bg-[#141413] px-4 py-2 font-grotesk text-xs font-semibold uppercase hover:border-[#D4FF3F] cursor-pointer">
-                <Upload className="h-3.5 w-3.5 text-[#D4FF3F]" />
-                {uploading ? 'Uploading…' : 'Upload Barber Photo'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0]
-                    if (f) handlePhotoUpload(f)
-                  }}
+            {/* Photo Upload OR URL */}
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-4">
+                <img
+                  src={editing.photoUrl}
+                  alt="Preview"
+                  className="h-16 w-16 rounded-xl object-cover object-top"
                 />
-              </label>
+                <label className="inline-flex items-center gap-2 rounded-full border border-[#F4EFE6]/20 bg-[#141413] px-4 py-2 font-grotesk text-xs font-semibold uppercase hover:border-[#D4FF3F] cursor-pointer">
+                  <Upload className="h-3.5 w-3.5 text-[#D4FF3F]" />
+                  {uploading ? 'Uploading…' : 'Upload Barber Photo'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0]
+                      if (f) handlePhotoUpload(f)
+                    }}
+                  />
+                </label>
+              </div>
+              <input
+                type="text"
+                value={editing.photoUrl}
+                onChange={(e) => setEditing({ ...editing, photoUrl: e.target.value })}
+                placeholder="Or paste barber photo URL..."
+                className="w-full rounded-xl border border-[#F4EFE6]/12 bg-[#141413] px-3 py-2 text-xs text-[#FAF7F2]"
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3">

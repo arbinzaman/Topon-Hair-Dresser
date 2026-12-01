@@ -59,11 +59,26 @@ export interface GalleryItem {
 export interface DemoTestimonial {
   id: string
   clientName: string
+  clientNameBn: string
   serviceTaken: string
+  serviceTakenBn: string
   barberName: string
   quote: string
+  quoteBn: string
   visitTag: string
+  visitTagBn: string
   isDemo: true
+}
+
+export interface CustomerReview {
+  id: string
+  clientName: string
+  serviceTaken: string
+  barberName: string
+  rating: number
+  quote: string
+  isApproved: boolean
+  createdAt: string
 }
 
 export type AppointmentStatus =
@@ -145,6 +160,9 @@ export interface BusinessSettings {
   bufferMinutes: number
   slotIntervalMinutes: number
   showPublicPrices: boolean
+  heroMainUrl: string
+  heroCraftUrl: string
+  studioInteriorUrl: string
   verifiedGoogleRating: number | null
   verifiedGoogleReviewCount: number | null
 }

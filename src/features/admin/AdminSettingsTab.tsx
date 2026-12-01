@@ -20,6 +20,31 @@ export function AdminSettingsTab({ settings, holidays, onRefresh }: AdminSetting
   const [holTitle, setHolTitle] = useState('')
   const [holError, setHolError] = useState<string | null>(null)
 
+  const [newPass, setNewPass] = useState('')
+  const [passMsg, setPassMsg] = useState<string | null>(null)
+  const [passErr, setPassErr] = useState<string | null>(null)
+  const [updatingPass, setUpdatingPass] = useState(false)
+
+  const handlePasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setPassMsg(null)
+    setPassErr(null)
+    if (newPass.length < 6) {
+      setPassErr('New password must be at least 6 characters.')
+      return
+    }
+    setUpdatingPass(true)
+    try {
+      await studioRepository.changeAdminPassword(newPass)
+      setNewPass('')
+      setPassMsg('Admin password updated successfully!')
+    } catch (err) {
+      setPassErr(err instanceof Error ? err.message : 'Could not update password.')
+    } finally {
+      setUpdatingPass(false)
+    }
+  }
+
   const toggleOffDay = (dayIdx: number) => {
     const exists = form.weeklyOffDays.includes(dayIdx)
     const nextOff = exists
@@ -406,6 +431,35 @@ export function AdminSettingsTab({ settings, holidays, onRefresh }: AdminSetting
           </div>
         )}
       </div>
+
+      {/* Change Admin Password */}
+      <form
+        onSubmit={handlePasswordChange}
+        className="rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] p-6"
+      >
+        <h3 className="font-clash text-xl font-semibold">Admin Account Password</h3>
+        <p className="mt-1 text-xs text-[#A8A29E]">
+          Update your Supabase Admin login password securely anytime.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <input
+            type="password"
+            value={newPass}
+            onChange={(e) => setNewPass(e.target.value)}
+            placeholder="Enter new password (min 6 chars)"
+            className="min-w-[240px] flex-1 rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-3 py-2.5 text-xs text-[#FAF7F2]"
+          />
+          <button
+            type="submit"
+            disabled={updatingPass}
+            className="rounded-full bg-[#C45D3E] px-5 py-2.5 font-grotesk text-xs font-bold uppercase text-[#FAF7F2] hover:bg-[#D4FF3F] hover:text-[#141413] cursor-pointer"
+          >
+            {updatingPass ? 'Updating…' : 'Update Password'}
+          </button>
+        </div>
+        {passMsg && <p className="mt-2 text-xs text-[#D4FF3F]">{passMsg}</p>}
+        {passErr && <p className="mt-2 text-xs text-[#DA7859]">{passErr}</p>}
+      </form>
     </div>
   )
 }

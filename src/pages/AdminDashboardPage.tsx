@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Banknote,
   BarChart3,
   CalendarRange,
   ExternalLink,
+  Image as ImageIcon,
   LayoutDashboard,
   LogOut,
   QrCode,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react'
 import {
   DEFAULT_BUSINESS_SETTINGS,
+  GALLERY_ITEMS,
   INITIAL_BARBERS,
   INITIAL_HOLIDAYS,
   INITIAL_SERVICES,
@@ -23,7 +25,9 @@ import {
 import {
   useAdminSession,
   useAllAppointments,
+  useCustomerReviews,
   useExpenseEntries,
+  useGalleryItems,
   useIncomeEntries,
   useInvalidateStudio,
   useSalaryConfigs,
@@ -45,6 +49,7 @@ import { AdminServicesTab } from '@/features/admin/AdminServicesTab'
 import { AdminSettingsTab } from '@/features/admin/AdminSettingsTab'
 import { AdminReportsTab } from '@/features/admin/AdminReportsTab'
 import { AdminQrPosterTab } from '@/features/admin/AdminQrPosterTab'
+import { AdminMediaReviewsTab } from '@/features/admin/AdminMediaReviewsTab'
 import { LanguageToggle } from '@/components/LanguageToggle'
 import { useLanguage } from '@/i18n/LanguageContext'
 import { cn } from '@/utils/cn'
@@ -58,14 +63,39 @@ type AdminTab =
   | 'reports'
   | 'barbers'
   | 'services'
+  | 'media'
   | 'qr'
   | 'settings'
+
+const VALID_TABS: AdminTab[] = [
+  'overview',
+  'appointments',
+  'income',
+  'expenses',
+  'salary',
+  'reports',
+  'barbers',
+  'services',
+  'media',
+  'qr',
+  'settings',
+]
 
 export function AdminDashboardPage() {
   const { tr } = useLanguage()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const invalidateStudio = useInvalidateStudio()
-  const [activeTab, setActiveTab] = useState<AdminTab>('overview')
+
+  const initialTabParam = searchParams.get('tab') as AdminTab | null
+  const [activeTab, setActiveTabState] = useState<AdminTab>(
+    initialTabParam && VALID_TABS.includes(initialTabParam) ? initialTabParam : 'overview'
+  )
+
+  const setActiveTab = (tab: AdminTab) => {
+    setActiveTabState(tab)
+    setSearchParams({ tab }, { replace: true })
+  }
 
   const { data: session, isLoading: loadingSession } = useAdminSession()
 
@@ -85,6 +115,8 @@ export function AdminDashboardPage() {
   const { data: expenses = [] } = useExpenseEntries(isAuthed)
   const { data: salaryConfigs = [] } = useSalaryConfigs(isAuthed)
   const { data: salaryPayments = [] } = useSalaryPayments(isAuthed)
+  const { data: galleryItems = GALLERY_ITEMS } = useGalleryItems()
+  const { data: reviews = [] } = useCustomerReviews()
 
   const navGroups: {
     group: string
@@ -110,6 +142,7 @@ export function AdminDashboardPage() {
     {
       group: tr('Studio Setup', 'দোকান সেটআপ'),
       items: [
+        { id: 'media', label: tr('Photos & Reviews', 'ছবি ও রিভিউ'), icon: ImageIcon },
         { id: 'barbers', label: tr('Barbers', 'বারবার টিম'), icon: Users },
         { id: 'services', label: tr('Services', 'সার্ভিসসমূহ'), icon: Scissors },
         { id: 'settings', label: tr('Settings & Holidays', 'সেটিংস ও ছুটি'), icon: Settings },
@@ -302,6 +335,16 @@ export function AdminDashboardPage() {
               salaryConfigs={salaryConfigs}
               salaryPayments={salaryPayments}
               onRefresh={invalidateStudio}
+            />
+          )}
+
+          {activeTab === 'media' && (
+            <AdminMediaReviewsTab
+              settings={settings}
+              galleryItems={galleryItems}
+              reviews={reviews}
+              onRefresh={invalidateStudio}
+              onJumpTab={(t) => setActiveTab(t)}
             />
           )}
 
