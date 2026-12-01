@@ -49,10 +49,10 @@ export function GallerySection({ items, settings }: GallerySectionProps) {
   }, [activeIndex, filteredItems.length])
 
   return (
-    <section id="gallery" className="bg-[#FAF7F2] py-20 text-[#161513] sm:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+    <section id="gallery" className="bg-[#FAF7F2] py-14 text-[#161513] sm:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
         {/* Section Header */}
-        <div className="flex flex-col justify-between gap-6 border-b border-[#161513]/12 pb-10 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-6 border-b border-[#161513]/12 pb-8 sm:pb-10 lg:flex-row lg:items-end">
           <div>
             <p className="font-grotesk text-xs font-semibold tracking-[0.22em] text-[#C45D3E] uppercase">
               05 / Men&apos;s Transformation Gallery
@@ -62,7 +62,7 @@ export function GallerySection({ items, settings }: GallerySectionProps) {
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar sm:flex-wrap sm:overflow-visible">
             {CATEGORIES.map((cat) => {
               const isSelected = filter === cat.value
               return (
@@ -74,7 +74,7 @@ export function GallerySection({ items, settings }: GallerySectionProps) {
                     setActiveIndex(null)
                   }}
                   className={cn(
-                    'rounded-full px-4 py-2 font-grotesk text-xs font-semibold tracking-[0.1em] uppercase transition-all cursor-pointer',
+                    'shrink-0 rounded-full px-4 py-2 font-grotesk text-xs font-semibold tracking-[0.1em] uppercase transition-all cursor-pointer',
                     isSelected
                       ? 'bg-[#141413] text-[#FAF7F2]'
                       : 'border border-[#161513]/15 text-[#5B564F] hover:border-[#161513]/45 hover:text-[#161513]'
@@ -88,7 +88,7 @@ export function GallerySection({ items, settings }: GallerySectionProps) {
               href={settings.shopPhotoMapsUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#C45D3E]/40 bg-[#C45D3E]/10 px-4 py-2 font-grotesk text-xs font-semibold tracking-[0.08em] text-[#A3472C] uppercase transition-colors hover:bg-[#C45D3E] hover:text-[#FAF7F2]"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#C45D3E]/40 bg-[#C45D3E]/10 px-4 py-2 font-grotesk text-xs font-semibold tracking-[0.08em] text-[#A3472C] uppercase transition-colors hover:bg-[#C45D3E] hover:text-[#FAF7F2]"
             >
               <Camera className="h-3.5 w-3.5" />
               Real Shop View

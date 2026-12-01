@@ -98,6 +98,7 @@ export function BookingPage() {
     getFirstOpenDateStr(settings, holidays)
   )
   const [selectedStartMinute, setSelectedStartMinute] = useState<number | null>(null)
+  const [periodFilter, setPeriodFilter] = useState<'all' | 'morning' | 'afternoon' | 'evening'>('all')
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [confirmedBooking, setConfirmedBooking] = useState<AppointmentRecord | null>(null)
@@ -268,7 +269,7 @@ export function BookingPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 py-8 pb-24 sm:px-6 sm:py-12">
+      <main className="mx-auto max-w-4xl px-3.5 py-5 pb-32 sm:px-6 sm:py-10 sm:pb-24">
         {confirmedBooking ? (
           /* ===================== CONFIRMATION TICKET ===================== */
           <motion.section
@@ -458,7 +459,7 @@ export function BookingPage() {
                   </span>
                 </div>
 
-                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
                   {bookingServices.map((service) => {
                     const selected = selectedService?.id === service.id
                     return (
@@ -467,28 +468,28 @@ export function BookingPage() {
                         type="button"
                         onClick={() => setSelectedServiceId(service.id)}
                         className={cn(
-                          'flex flex-col justify-between rounded-2xl border p-4 text-left transition-all cursor-pointer',
+                          'flex flex-col justify-between rounded-2xl border p-3 sm:p-4 text-left transition-all active:scale-[0.98] cursor-pointer',
                           selected
-                            ? 'border-[#D4FF3F] bg-[#D4FF3F]/10 ring-1 ring-[#D4FF3F]/50'
+                            ? 'border-[#D4FF3F] bg-[#D4FF3F]/12 ring-1 ring-[#D4FF3F]/50'
                             : 'border-[#F4EFE6]/12 bg-[#141413] hover:border-[#F4EFE6]/35'
                         )}
                       >
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-1">
                           <Scissors
                             className={cn(
-                              'h-5 w-5',
+                              'h-4 w-4 sm:h-5 sm:w-5 shrink-0',
                               selected ? 'text-[#D4FF3F]' : 'text-[#C45D3E]'
                             )}
                           />
-                          <span className="rounded-full bg-[#F4EFE6]/10 px-2.5 py-0.5 font-grotesk text-[11px] font-medium text-[#F4EFE6]/85">
+                          <span className="rounded-full bg-[#F4EFE6]/10 px-2 py-0.5 font-grotesk text-[10px] sm:text-[11px] font-medium text-[#F4EFE6]/85">
                             {formatDuration(service.durationMinutes)}
                           </span>
                         </div>
-                        <div className="mt-4">
-                          <p className="font-clash text-xl font-semibold text-[#FAF7F2]">
+                        <div className="mt-3 sm:mt-4">
+                          <p className="font-clash text-sm sm:text-xl font-semibold leading-tight text-[#FAF7F2]">
                             {localizeServiceName(service.name, lang)}
                           </p>
-                          <p className="mt-1 line-clamp-2 text-xs text-[#A8A29E]">
+                          <p className="mt-1 hidden sm:line-clamp-2 text-xs text-[#A8A29E]">
                             {service.description}
                           </p>
                         </div>
@@ -509,25 +510,25 @@ export function BookingPage() {
                   </h2>
                 </div>
 
-                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
                   <button
                     type="button"
                     onClick={() => setSelectedBarberId(null)}
                     className={cn(
-                      'flex items-center gap-3.5 rounded-2xl border p-4 text-left transition-all cursor-pointer',
+                      'flex flex-col sm:flex-row items-center gap-2 sm:gap-3.5 rounded-2xl border p-3 sm:p-4 text-center sm:text-left transition-all active:scale-[0.98] cursor-pointer',
                       selectedBarberId === null
-                        ? 'border-[#D4FF3F] bg-[#D4FF3F]/10 ring-1 ring-[#D4FF3F]/50'
+                        ? 'border-[#D4FF3F] bg-[#D4FF3F]/12 ring-1 ring-[#D4FF3F]/50'
                         : 'border-[#F4EFE6]/12 bg-[#141413] hover:border-[#F4EFE6]/35'
                     )}
                   >
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#262522] text-[#D4FF3F]">
+                    <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full bg-[#262522] text-[#D4FF3F]">
                       <Users className="h-5 w-5" />
                     </div>
-                    <div>
-                      <p className="font-clash text-base font-semibold text-[#FAF7F2]">
-                        {tr('Any Available', 'যেকোনো ফ্রি বারবার')}
+                    <div className="min-w-0">
+                      <p className="font-clash text-xs sm:text-base font-semibold leading-tight text-[#FAF7F2]">
+                        {tr('Any Free', 'যেকোনো ফ্রি')}
                       </p>
-                      <p className="text-xs text-[#93A88E]">
+                      <p className="mt-0.5 hidden sm:block text-xs text-[#93A88E]">
                         {tr('Fastest free chair', 'সবচেয়ে দ্রুত সিরিয়াল')}
                       </p>
                     </div>
@@ -541,22 +542,24 @@ export function BookingPage() {
                         type="button"
                         onClick={() => setSelectedBarberId(barber.id)}
                         className={cn(
-                          'flex items-center gap-3.5 rounded-2xl border p-4 text-left transition-all cursor-pointer',
+                          'flex flex-col sm:flex-row items-center gap-2 sm:gap-3.5 rounded-2xl border p-3 sm:p-4 text-center sm:text-left transition-all active:scale-[0.98] cursor-pointer',
                           selected
-                            ? 'border-[#C45D3E] bg-[#C45D3E]/15 ring-1 ring-[#C45D3E]/60'
+                            ? 'border-[#C45D3E] bg-[#C45D3E]/18 ring-1 ring-[#C45D3E]/60'
                             : 'border-[#F4EFE6]/12 bg-[#141413] hover:border-[#F4EFE6]/35'
                         )}
                       >
                         <img
                           src={barber.photoUrl}
                           alt={barber.name}
-                          className="h-12 w-12 shrink-0 rounded-full border border-[#F4EFE6]/20 object-cover object-top"
+                          className="h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-full border border-[#F4EFE6]/20 object-cover object-top"
                         />
                         <div className="min-w-0">
-                          <p className="truncate font-clash text-base font-semibold text-[#FAF7F2]">
+                          <p className="truncate font-clash text-xs sm:text-base font-semibold leading-tight text-[#FAF7F2]">
                             {localizeBarberName(barber.name, lang)}
                           </p>
-                          <p className="truncate text-xs text-[#A8A29E]">{barber.role}</p>
+                          <p className="mt-0.5 hidden sm:block truncate text-xs text-[#A8A29E]">
+                            {barber.role}
+                          </p>
                         </div>
                       </button>
                     )
@@ -581,7 +584,7 @@ export function BookingPage() {
                   </span>
                 </div>
 
-                <div className="mt-4 flex gap-2.5 overflow-x-auto pb-2">
+                <div className="mt-4 flex gap-2 overflow-x-auto pb-2 snap-x no-scrollbar">
                   {bookableDates.map((d) => {
                     const isSelected = selectedDate === d.dateStr
                     return (
@@ -629,7 +632,33 @@ export function BookingPage() {
                       {tr('Checking live chair availability…', 'খালি সময় যাচাই করা হচ্ছে…')}
                     </div>
                   ) : (
-                    <div className="space-y-5">
+                    <div className="space-y-4">
+                      {/* Quick Morning / Afternoon / Evening Filter Chips */}
+                      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                        {(
+                          [
+                            { id: 'all', label: tr('All Day', 'সারাদিন') },
+                            { id: 'morning', label: tr('Morning 8–1', 'সকাল ৮–১') },
+                            { id: 'afternoon', label: tr('Afternoon', 'দুপুর') },
+                            { id: 'evening', label: tr('Evening', 'সন্ধ্যা') },
+                          ] as const
+                        ).map((tab) => (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setPeriodFilter(tab.id)}
+                            className={cn(
+                              'shrink-0 rounded-full px-3.5 py-1.5 font-grotesk text-[11px] font-bold uppercase transition-colors cursor-pointer',
+                              periodFilter === tab.id
+                                ? 'bg-[#D4FF3F] text-[#141413]'
+                                : 'border border-[#F4EFE6]/15 bg-[#141413] text-[#A8A29E]'
+                            )}
+                          >
+                            {tab.label}
+                          </button>
+                        ))}
+                      </div>
+
                       {(
                         [
                           {
@@ -649,7 +678,11 @@ export function BookingPage() {
                           },
                         ] as const
                       )
-                        .filter((group) => group.items.length > 0)
+                        .filter(
+                          (group) =>
+                            group.items.length > 0 &&
+                            (periodFilter === 'all' || periodFilter === group.key)
+                        )
                         .map((group) => (
                           <div key={group.key}>
                             <p className="font-grotesk text-[11px] font-semibold tracking-[0.14em] text-[#93A88E] uppercase">
@@ -697,7 +730,10 @@ export function BookingPage() {
               </section>
 
               {/* STEP 4: SIMPLE CUSTOMER INFO */}
-              <section className="rounded-[24px] border border-[#F4EFE6]/12 bg-[#1A1917] p-5 sm:p-6">
+              <section
+                id="booking-details-step"
+                className="rounded-[24px] border border-[#F4EFE6]/12 bg-[#1A1917] p-5 sm:p-6"
+              >
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#C45D3E] font-grotesk text-xs font-bold text-[#FAF7F2]">
                     4
@@ -720,7 +756,7 @@ export function BookingPage() {
                       type="text"
                       placeholder={tr('e.g. Arbin Zaman', 'যেমন: আরবিন জামান')}
                       {...register('customerName')}
-                      className="mt-1.5 w-full rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-4 py-3 text-sm text-[#FAF7F2] placeholder-[#A8A29E]/50 focus:border-[#D4FF3F] focus:outline-none"
+                      className="mt-1.5 w-full rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-4 py-3 text-base sm:text-sm text-[#FAF7F2] placeholder-[#A8A29E]/50 focus:border-[#D4FF3F] focus:outline-none"
                     />
                     {errors.customerName && (
                       <p className="mt-1 text-xs text-[#DA7859]">{errors.customerName.message}</p>
@@ -737,9 +773,10 @@ export function BookingPage() {
                     <input
                       id="customerPhone"
                       type="tel"
+                      inputMode="tel"
                       placeholder="017XXXXXXXX"
                       {...register('customerPhone')}
-                      className="mt-1.5 w-full rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-4 py-3 text-sm text-[#FAF7F2] placeholder-[#A8A29E]/50 focus:border-[#D4FF3F] focus:outline-none"
+                      className="mt-1.5 w-full rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-4 py-3 text-base sm:text-sm text-[#FAF7F2] placeholder-[#A8A29E]/50 focus:border-[#D4FF3F] focus:outline-none"
                     />
                     {errors.customerPhone && (
                       <p className="mt-1 text-xs text-[#DA7859]">{errors.customerPhone.message}</p>
@@ -836,6 +873,41 @@ export function BookingPage() {
                 </button>
               </section>
             </form>
+
+            {/* STICKY MOBILE LIVE SUMMARY & JUMP BAR */}
+            <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#F4EFE6]/14 bg-[#0E0E0D]/95 px-4 pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] backdrop-blur-lg sm:hidden">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate font-clash text-sm font-semibold text-[#FAF7F2]">
+                    {localizeServiceName(selectedService?.name ?? 'Haircut', lang)} ·{' '}
+                    {selectedBarberId
+                      ? localizeBarberName(
+                          activeBarbers.find((b) => b.id === selectedBarberId)?.name ?? '',
+                          lang
+                        )
+                      : tr('Any Free', 'যেকোনো ফ্রি')}
+                  </p>
+                  <p className="truncate font-grotesk text-[11px] text-[#D4FF3F]">
+                    {selectedStartMinute !== null
+                      ? `${format(parseISO(selectedDate), 'dd MMM')} · ${minutesToTime12(selectedStartMinute)}`
+                      : tr('Tap an open time slot above', 'উপরে একটি খালি সময় বাছুন')}
+                  </p>
+                </div>
+                <a
+                  href="#booking-details-step"
+                  className={cn(
+                    'shrink-0 rounded-full px-4 py-2.5 font-grotesk text-xs font-bold uppercase',
+                    selectedStartMinute !== null
+                      ? 'bg-[#C45D3E] text-[#FAF7F2]'
+                      : 'bg-[#262522] text-[#A8A29E]'
+                  )}
+                >
+                  {selectedStartMinute !== null
+                    ? tr('Next →', 'পরবর্তী →')
+                    : tr('Pick Time', 'সময় বাছুন')}
+                </a>
+              </div>
+            </div>
           </div>
         )}
       </main>

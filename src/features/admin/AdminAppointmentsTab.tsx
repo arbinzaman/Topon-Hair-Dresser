@@ -7,6 +7,7 @@ import {
   Clock,
   Eye,
   List,
+  Phone,
   Plus,
   RefreshCw,
   Search,
@@ -354,8 +355,112 @@ export function AdminAppointmentsTab({
             </select>
           </div>
 
-          {/* Appointments Table */}
-          <div className="overflow-x-auto rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917]">
+          {/* MOBILE NATIVE TAP CARDS (Zero Horizontal Scroll!) */}
+          <div className="space-y-3 md:hidden">
+            {filtered.length === 0 ? (
+              <div className="rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] p-8 text-center text-xs text-[#A8A29E]">
+                No appointments match your current filters.
+              </div>
+            ) : (
+              filtered.map((appt) => (
+                <div
+                  key={appt.id}
+                  className="rounded-2xl border border-[#F4EFE6]/12 bg-[#1A1917] p-4"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C45D3E]/20 font-clash text-sm font-bold text-[#DA7859]">
+                        #{String(appt.serialNumber).padStart(2, '0')}
+                      </span>
+                      <div>
+                        <p className="font-semibold text-[#FAF7F2]">{appt.customerName}</p>
+                        <p className="font-grotesk text-[11px] text-[#93A88E]">
+                          {appt.bookingReference}
+                        </p>
+                      </div>
+                    </div>
+
+                    <select
+                      disabled={busyId === appt.id}
+                      value={appt.status}
+                      onChange={(e) =>
+                        handleStatusChange(appt.id, e.target.value as AppointmentStatus)
+                      }
+                      className={cn(
+                        'rounded-full border px-2.5 py-1 font-grotesk text-[10px] font-bold uppercase focus:outline-none',
+                        STATUS_BADGE[appt.status]
+                      )}
+                    >
+                      {STATUS_OPTIONS.map((st) => (
+                        <option key={st} value={st} className="bg-[#141413] text-[#FAF7F2]">
+                          {st.replace('_', ' ')}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-[#141413] p-3 text-xs">
+                    <div>
+                      <span className="text-[10px] uppercase text-[#A8A29E]">Service / Barber</span>
+                      <p className="font-semibold text-[#FAF7F2]">{appt.serviceName}</p>
+                      <p className="text-[11px] text-[#93A88E]">{appt.barberName}</p>
+                    </div>
+                    <div>
+                      <span className="text-[10px] uppercase text-[#A8A29E]">Date &amp; Time</span>
+                      <p className="font-semibold text-[#FAF7F2]">
+                        {format(parseISO(appt.appointmentDate), 'EEE, dd MMM')}
+                      </p>
+                      <p className="font-semibold text-[#D4FF3F]">
+                        {minutesToTime12(appt.startMinute)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-4 gap-2">
+                    <a
+                      href={`tel:${appt.customerPhone}`}
+                      className="flex items-center justify-center gap-1 rounded-xl border border-[#7A8E76]/35 bg-[#7A8E76]/12 py-2.5 font-grotesk text-[11px] font-bold text-[#93A88E] uppercase"
+                    >
+                      <Phone className="h-3.5 w-3.5" />
+                      Call
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModalError(null)
+                        setSaleAmount('150')
+                        setSaleMethod('cash')
+                        setSaleAppt(appt)
+                      }}
+                      className="flex items-center justify-center gap-1 rounded-xl border border-[#D4FF3F]/35 bg-[#D4FF3F]/12 py-2.5 font-grotesk text-[11px] font-bold text-[#D4FF3F] uppercase cursor-pointer"
+                    >
+                      <Banknote className="h-3.5 w-3.5" />
+                      Log ৳
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openReschedule(appt)}
+                      className="flex items-center justify-center gap-1 rounded-xl border border-[#F4EFE6]/15 bg-[#141413] py-2.5 font-grotesk text-[11px] font-semibold text-[#FAF7F2] uppercase cursor-pointer"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      Move
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDetailAppt(appt)}
+                      className="flex items-center justify-center gap-1 rounded-xl border border-[#F4EFE6]/15 bg-[#141413] py-2.5 font-grotesk text-[11px] font-semibold text-[#FAF7F2] uppercase cursor-pointer"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      Info
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* DESKTOP TABLE */}
+          <div className="hidden overflow-x-auto rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] md:block">
             <table className="w-full min-w-[780px] text-left text-xs">
               <thead className="border-b border-[#F4EFE6]/10 bg-[#141413] font-grotesk text-[10px] tracking-[0.16em] text-[#93A88E] uppercase">
                 <tr>

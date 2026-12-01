@@ -42,8 +42,8 @@ export function HeroSection({ settings }: HeroSectionProps) {
         className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_75%_20%,rgba(196,93,62,0.14),transparent_58%)]"
       />
 
-      <div className="mx-auto max-w-7xl px-5 pt-6 pb-16 sm:px-8 lg:pt-10 lg:pb-24">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+      <div className="mx-auto max-w-7xl px-4 pt-3 pb-12 sm:px-8 sm:pt-6 sm:pb-16 lg:pt-10 lg:pb-24">
+        <div className="grid grid-cols-1 items-center gap-9 lg:grid-cols-12 lg:gap-10">
           {/* LEFT SIDE */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -51,20 +51,20 @@ export function HeroSection({ settings }: HeroSectionProps) {
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-7"
           >
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-[#F4EFE6]/14 bg-[#1C1B19]/90 px-4 py-1.5">
-              <span className="relative flex h-2 w-2">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#F4EFE6]/14 bg-[#1C1B19]/90 px-3.5 py-1.5">
+              <span className="relative flex h-2 w-2 shrink-0">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#D4FF3F] opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#D4FF3F]" />
               </span>
-              <span className="font-grotesk text-[11px] font-medium tracking-[0.14em] text-[#F4EFE6]/85 uppercase">
+              <span className="truncate font-grotesk text-[10px] sm:text-[11px] font-medium tracking-[0.12em] text-[#F4EFE6]/85 uppercase">
                 {tr(
-                  "Men's Grooming Studio · Opens 8:00 AM · Sunday Closed",
-                  'পুরুষদের হেয়ার স্টুডিও · সকাল ৮:০০ টা থেকে খোলা · রবিবার বন্ধ'
+                  "Men's Studio · 8:00 AM Open · Sun Closed",
+                  'পুরুষদের সেলুন · সকাল ৮টা খোলা · রবিবার বন্ধ'
                 )}
               </span>
             </div>
 
-            <h1 className="mt-7 font-clash text-[2.9rem] leading-[0.98] font-semibold tracking-[-0.03em] text-[#F4EFE6] sm:text-[4.4rem] xl:text-[5.3rem]">
+            <h1 className="mt-5 sm:mt-7 font-clash text-[2.45rem] leading-[0.98] font-semibold tracking-[-0.03em] text-[#F4EFE6] sm:text-[4.4rem] xl:text-[5.3rem]">
               {tr('YOUR STYLE.', 'আপনার স্টাইল।')}
               <br />
               <span className="text-[#C45D3E]">{tr('YOUR', 'আপনার')}</span>{' '}
@@ -84,10 +84,10 @@ export function HeroSection({ settings }: HeroSectionProps) {
               )}
             </p>
 
-            <div className="mt-10 flex flex-wrap items-center gap-4">
+            <div className="mt-7 sm:mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
               <Link
                 to="/book"
-                className="group inline-flex items-center gap-3 rounded-full bg-[#C45D3E] px-7 py-4 font-grotesk text-xs font-bold tracking-[0.14em] text-[#FAF7F2] uppercase transition-all duration-300 hover:bg-[#D4FF3F] hover:text-[#141413]"
+                className="group inline-flex w-full sm:w-auto items-center justify-center gap-3 rounded-full bg-[#C45D3E] px-7 py-4 font-grotesk text-xs font-bold tracking-[0.14em] text-[#FAF7F2] uppercase transition-all duration-300 hover:bg-[#D4FF3F] hover:text-[#141413]"
               >
                 <span>{tr('Book Your Slot', 'আপনার সিরিয়াল বুক করুন')}</span>
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#141413]/20 transition-colors group-hover:bg-[#141413] group-hover:text-[#D4FF3F]">
@@ -97,7 +97,7 @@ export function HeroSection({ settings }: HeroSectionProps) {
 
               <a
                 href="#services"
-                className="group inline-flex items-center gap-2.5 rounded-full border border-[#F4EFE6]/25 px-7 py-4 font-grotesk text-xs font-semibold tracking-[0.14em] text-[#F4EFE6] uppercase transition-all duration-300 hover:border-[#F4EFE6] hover:bg-[#F4EFE6] hover:text-[#141413]"
+                className="group inline-flex w-full sm:w-auto items-center justify-center gap-2.5 rounded-full border border-[#F4EFE6]/25 px-7 py-4 font-grotesk text-xs font-semibold tracking-[0.14em] text-[#F4EFE6] uppercase transition-all duration-300 hover:border-[#F4EFE6] hover:bg-[#F4EFE6] hover:text-[#141413]"
               >
                 <span>{tr('Explore Services', 'সার্ভিসগুলো দেখুন')}</span>
                 <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />

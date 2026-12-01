@@ -350,7 +350,47 @@ export function AdminExpensesTab({ expenses, onRefresh }: AdminExpensesTabProps)
           </button>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917]">
+        {/* MOBILE EXPENSE CARDS */}
+        <div className="space-y-2.5 md:hidden">
+          {filtered.length === 0 ? (
+            <div className="rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] p-8 text-center text-xs text-[#A8A29E]">
+              No expenses logged for {selectedMonth}.
+            </div>
+          ) : (
+            filtered.map((item) => (
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-3 rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] p-4"
+              >
+                <div className="min-w-0">
+                  <span className="inline-block rounded-full bg-[#C45D3E]/15 px-2 py-0.5 font-grotesk text-[9px] font-semibold text-[#DA7859]">
+                    {item.category}
+                  </span>
+                  <p className="mt-1 truncate font-semibold text-[#FAF7F2]">{item.title}</p>
+                  <p className="text-[11px] text-[#A8A29E]">
+                    {item.entryDate} · {item.paymentMethod.toUpperCase()}
+                    {item.vendor ? ` · ${item.vendor}` : ''}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2.5">
+                  <span className="font-grotesk text-base font-bold text-rose-300">
+                    -{formatBdt(item.amountBdt)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(item)}
+                    aria-label="Delete expense"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-500/30 text-rose-300 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] md:block">
           <table className="w-full min-w-[680px] text-left text-xs">
             <thead className="border-b border-[#F4EFE6]/10 bg-[#141413] font-grotesk text-[10px] tracking-[0.16em] text-[#93A88E] uppercase">
               <tr>

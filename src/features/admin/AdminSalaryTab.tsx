@@ -372,7 +372,45 @@ export function AdminSalaryTab({
           </button>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917]">
+        {/* MOBILE SALARY PAYOUT CARDS */}
+        <div className="space-y-2.5 md:hidden">
+          {monthPayments.length === 0 ? (
+            <div className="rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] p-8 text-center text-xs text-[#A8A29E]">
+              No salary or advance payments recorded for {selectedMonth} yet.
+            </div>
+          ) : (
+            monthPayments.map((p) => (
+              <div
+                key={p.id}
+                className="flex items-center justify-between gap-3 rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] p-4"
+              >
+                <div className="min-w-0">
+                  <p className="font-semibold text-[#FAF7F2]">{p.barberName}</p>
+                  <p className="mt-0.5 text-[11px] text-[#93A88E]">
+                    {PAYMENT_TYPE_LABELS[p.paymentType]} · {p.paymentDate} ·{' '}
+                    {p.paymentMethod.toUpperCase()}
+                  </p>
+                  {p.notes && <p className="mt-0.5 truncate text-[11px] text-[#A8A29E]">{p.notes}</p>}
+                </div>
+                <div className="flex shrink-0 items-center gap-2.5">
+                  <span className="font-grotesk text-base font-bold text-[#DA7859]">
+                    {formatBdt(p.amountBdt)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleDeletePayment(p)}
+                    aria-label="Delete salary payment"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-500/30 text-rose-300 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] md:block">
           <table className="w-full min-w-[660px] text-left text-xs">
             <thead className="border-b border-[#F4EFE6]/10 bg-[#141413] font-grotesk text-[10px] tracking-[0.16em] text-[#93A88E] uppercase">
               <tr>

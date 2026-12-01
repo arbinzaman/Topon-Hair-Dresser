@@ -15,10 +15,10 @@ export function CredibilitySection({ settings, serviceCount }: CredibilitySectio
       aria-label="Studio credentials and verified metrics"
       className="border-b border-[#161513]/12 bg-[#F4EFE6] text-[#161513]"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid grid-cols-1 divide-y divide-[#161513]/12 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+        <div className="grid grid-cols-2 gap-px bg-[#161513]/12 lg:grid-cols-4">
           {/* 1. Google Rating (Verified Data Only) */}
-          <div className="flex flex-col justify-between py-8 sm:pr-6 lg:py-10 lg:pr-8">
+          <div className="flex flex-col justify-between bg-[#F4EFE6] p-4 sm:py-8 sm:pr-6 sm:pl-0 lg:py-10 lg:pr-8">
             <div className="flex items-center justify-between">
               <span className="font-grotesk text-[11px] font-semibold tracking-[0.18em] text-[#5B564F] uppercase">
                 Google Rating
@@ -48,7 +48,7 @@ export function CredibilitySection({ settings, serviceCount }: CredibilitySectio
           </div>
 
           {/* 2. Verified Customer Reviews */}
-          <div className="flex flex-col justify-between py-8 sm:pl-6 lg:px-8 lg:py-10">
+          <div className="flex flex-col justify-between bg-[#F4EFE6] p-4 sm:py-8 sm:pl-6 lg:px-8 lg:py-10">
             <div className="flex items-center justify-between">
               <span className="font-grotesk text-[11px] font-semibold tracking-[0.18em] text-[#5B564F] uppercase">
                 Verified Reviews
@@ -77,7 +77,7 @@ export function CredibilitySection({ settings, serviceCount }: CredibilitySectio
           </div>
 
           {/* 3. Years of Experience (Configurable) */}
-          <div className="flex flex-col justify-between py-8 sm:border-t sm:border-[#161513]/12 sm:pr-6 lg:border-t-0 lg:px-8 lg:py-10">
+          <div className="flex flex-col justify-between bg-[#F4EFE6] p-4 sm:py-8 sm:pr-6 sm:pl-0 lg:px-8 lg:py-10">
             <div className="flex items-center justify-between">
               <span className="font-grotesk text-[11px] font-semibold tracking-[0.18em] text-[#5B564F] uppercase">
                 Barber Experience
@@ -97,7 +97,7 @@ export function CredibilitySection({ settings, serviceCount }: CredibilitySectio
           </div>
 
           {/* 4. Men's Services */}
-          <div className="flex flex-col justify-between py-8 sm:border-t sm:border-[#161513]/12 sm:pl-6 lg:border-t-0 lg:py-10 lg:pl-8">
+          <div className="flex flex-col justify-between bg-[#F4EFE6] p-4 sm:py-8 sm:pl-6 lg:py-10 lg:pl-8">
             <div className="flex items-center justify-between">
               <span className="font-grotesk text-[11px] font-semibold tracking-[0.18em] text-[#5B564F] uppercase">
                 Men&apos;s Grooming

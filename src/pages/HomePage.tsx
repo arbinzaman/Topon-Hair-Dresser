@@ -1,5 +1,6 @@
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
+import { MobileQuickBar } from '@/components/MobileQuickBar'
 import { HeroSection } from '@/components/sections/HeroSection'
 import { CredibilitySection } from '@/components/sections/CredibilitySection'
 import { ServicesSection } from '@/components/sections/ServicesSection'
@@ -53,6 +54,7 @@ export function HomePage() {
       </main>
 
       <Footer settings={settings} services={services} />
+      <MobileQuickBar settings={settings} />
     </div>
   )
 }

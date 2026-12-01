@@ -33,8 +33,8 @@ export function ServicesSection({ services, settings }: ServicesSectionProps) {
       : activeServices.filter((s) => s.category === activeFilter)
 
   return (
-    <section id="services" className="bg-[#F4EFE6] py-20 text-[#161513] sm:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+    <section id="services" className="bg-[#F4EFE6] py-14 text-[#161513] sm:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
         <div className="flex flex-col justify-between gap-6 border-b border-[#161513]/12 pb-10 lg:flex-row lg:items-end">
           <div>
             <p className="font-grotesk text-xs font-semibold tracking-[0.2em] text-[#C45D3E] uppercase">
@@ -62,7 +62,7 @@ export function ServicesSection({ services, settings }: ServicesSectionProps) {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-wrap gap-2">
+        <div className="mt-6 flex gap-2 overflow-x-auto pb-2 no-scrollbar sm:mt-8 sm:flex-wrap sm:overflow-visible">
           {filterOptions.map((option) => {
             const active = activeFilter === option.value
             return (
@@ -71,7 +71,7 @@ export function ServicesSection({ services, settings }: ServicesSectionProps) {
                 type="button"
                 onClick={() => setActiveFilter(option.value)}
                 className={cn(
-                  'rounded-full px-4 py-2 font-grotesk text-xs font-semibold tracking-[0.08em] uppercase transition-all cursor-pointer',
+                  'shrink-0 rounded-full px-4 py-2 font-grotesk text-xs font-semibold tracking-[0.08em] uppercase transition-all cursor-pointer',
                   active
                     ? 'bg-[#141413] text-[#F4EFE6]'
                     : 'border border-[#161513]/15 bg-transparent text-[#5B564F] hover:border-[#161513]/45 hover:text-[#161513]'

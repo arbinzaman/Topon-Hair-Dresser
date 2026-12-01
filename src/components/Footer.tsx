@@ -14,7 +14,7 @@ export function Footer({ settings, services }: FooterProps) {
 
   return (
     <footer className="border-t border-[#F4EFE6]/10 bg-[#0E0E0D] text-[#F4EFE6]">
-      <div className="mx-auto max-w-7xl px-5 pt-16 pb-10 sm:px-8 lg:pt-24">
+      <div className="mx-auto max-w-7xl px-4 pt-14 pb-28 sm:px-8 lg:pt-24 lg:pb-10">
         <div className="flex flex-col justify-between gap-6 border-b border-[#F4EFE6]/12 pb-12 lg:flex-row lg:items-end">
           <div>
             <p className="font-grotesk text-xs font-semibold tracking-[0.22em] text-[#C45D3E] uppercase">

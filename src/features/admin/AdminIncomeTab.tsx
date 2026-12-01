@@ -146,8 +146,8 @@ export function AdminIncomeTab({ incomes, barbers, onRefresh }: AdminIncomeTabPr
 
   return (
     <div className="space-y-6">
-      {/* KPI Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {/* KPI Strip — 2 columns on mobile for zero extra scrolling */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <div className="rounded-2xl border border-[#D4FF3F]/25 bg-[#1A1917] p-5">
           <div className="flex items-center justify-between">
             <span className="font-grotesk text-[11px] font-semibold tracking-[0.14em] text-[#A8A29E] uppercase">
@@ -455,7 +455,49 @@ export function AdminIncomeTab({ incomes, barbers, onRefresh }: AdminIncomeTabPr
           </button>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917]">
+        {/* MOBILE SALE CARDS */}
+        <div className="space-y-2.5 md:hidden">
+          {filtered.length === 0 ? (
+            <div className="rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] p-8 text-center text-xs text-[#A8A29E]">
+              No income entries recorded for {selectedMonth} yet.
+            </div>
+          ) : (
+            filtered.map((item) => (
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-3 rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] p-4"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-[#FAF7F2]">{item.category}</span>
+                    <span className="rounded-full border border-[#F4EFE6]/15 px-2 py-0.5 font-grotesk text-[9px] uppercase text-[#93A88E]">
+                      {item.paymentMethod}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-[#A8A29E]">
+                    {item.barberName} · {item.entryDate}
+                    {item.customerName ? ` · ${item.customerName}` : ''}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2.5">
+                  <span className="font-grotesk text-base font-bold text-[#D4FF3F]">
+                    +{formatBdt(item.amountBdt)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(item)}
+                    aria-label="Delete income entry"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-500/30 text-rose-300 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] md:block">
           <table className="w-full min-w-[700px] text-left text-xs">
             <thead className="border-b border-[#F4EFE6]/10 bg-[#141413] font-grotesk text-[10px] tracking-[0.16em] text-[#93A88E] uppercase">
               <tr>
