@@ -1,0 +1,216 @@
+import { Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { ArrowDownRight, ArrowUpRight, Clock, QrCode, Scissors } from 'lucide-react'
+
+const MARQUEE_ITEMS = [
+  'TOPON HAIR DRESSER',
+  "MEN'S BARBER STUDIO",
+  'HAIRCUT & SHAVE SLOTS',
+  'OPENS 8:00 AM ALL DAY',
+  'SUNDAY WEEKLY OFF',
+  'ZERO-WAIT SERIAL BOOKING',
+  'TOPON ROY & DIPONKAR ROY',
+]
+
+export function HeroSection() {
+  return (
+    <section
+      id="home"
+      className="relative overflow-hidden bg-[#141413] pt-24 sm:pt-28 editorial-grain"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_75%_20%,rgba(196,93,62,0.14),transparent_58%)]"
+      />
+
+      <div className="mx-auto max-w-7xl px-5 pt-6 pb-16 sm:px-8 lg:pt-10 lg:pb-24">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* LEFT SIDE — Editorial Typography & CTAs */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-7"
+          >
+            {/* Live Status Pill */}
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-[#F4EFE6]/14 bg-[#1C1B19]/90 px-4 py-1.5">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#D4FF3F] opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#D4FF3F]" />
+              </span>
+              <span className="font-grotesk text-[11px] font-medium tracking-[0.16em] text-[#F4EFE6]/85 uppercase">
+                Men&apos;s Grooming Studio · Opens 8:00 AM · Sunday Closed
+              </span>
+            </div>
+
+            {/* Hero Headline */}
+            <h1 className="mt-7 font-clash text-[3.1rem] leading-[0.94] font-semibold tracking-[-0.03em] text-[#F4EFE6] sm:text-[4.6rem] xl:text-[5.5rem]">
+              YOUR STYLE.
+              <br />
+              <span className="text-[#C45D3E]">YOUR</span>{' '}
+              <span className="relative inline-block text-[#FAF7F2]">
+                STATEMENT.
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-1.5 left-0 h-[3px] w-full rounded-full bg-[#7A8E76]/70"
+                />
+              </span>
+            </h1>
+
+            {/* Supporting Editorial Copy */}
+            <p className="mt-8 max-w-xl text-base leading-relaxed text-[#F4EFE6]/72 sm:text-lg">
+              Dedicated exclusively to men&apos;s barbering in Nabagram, Rupganj. Book your Haircut
+              or Shave serial online with Topon Roy or Diponkar Roy — no service booking fee, no
+              long queues, just sharp cuts from 8:00 AM all day.
+            </p>
+
+            {/* Primary & Secondary CTAs */}
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <Link
+                to="/book"
+                className="group inline-flex items-center gap-3 rounded-full bg-[#C45D3E] px-7 py-4 font-grotesk text-xs font-bold tracking-[0.16em] text-[#FAF7F2] uppercase transition-all duration-300 hover:bg-[#D4FF3F] hover:text-[#141413]"
+              >
+                <span>Book Your Slot</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#141413]/20 transition-colors group-hover:bg-[#141413] group-hover:text-[#D4FF3F]">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+
+              <a
+                href="#services"
+                className="group inline-flex items-center gap-2.5 rounded-full border border-[#F4EFE6]/25 px-7 py-4 font-grotesk text-xs font-semibold tracking-[0.16em] text-[#F4EFE6] uppercase transition-all duration-300 hover:border-[#F4EFE6] hover:bg-[#F4EFE6] hover:text-[#141413]"
+              >
+                <span>Explore Services</span>
+                <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+              </a>
+            </div>
+
+            {/* Editorial Studio Pillars */}
+            <div className="mt-14 grid grid-cols-1 gap-5 border-t border-[#F4EFE6]/12 pt-8 sm:grid-cols-3">
+              <div className="flex items-start gap-3">
+                <Scissors className="mt-0.5 h-4 w-4 shrink-0 text-[#C45D3E]" />
+                <div>
+                  <p className="font-grotesk text-xs font-semibold tracking-[0.12em] text-[#F4EFE6] uppercase">
+                    Men&apos;s Craft Only
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#A8A29E]">
+                    Precision haircuts, clean skin fades &amp; smooth straight-razor shaves.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#93A88E]" />
+                <div>
+                  <p className="font-grotesk text-xs font-semibold tracking-[0.12em] text-[#F4EFE6] uppercase">
+                    8:00 AM All-Day Slots
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#A8A29E]">
+                    Open Sat &amp; Mon–Fri from 8:00 AM. Sunday closed weekly off.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <QrCode className="mt-0.5 h-4 w-4 shrink-0 text-[#D4FF3F]" />
+                <div>
+                  <p className="font-grotesk text-xs font-semibold tracking-[0.12em] text-[#F4EFE6] uppercase">
+                    QR Instant Serial
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#A8A29E]">
+                    Scan in-shop QR or visit <code className="text-[#F4EFE6]">/book</code> with zero
+                    booking fees.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* RIGHT SIDE — Editorial Split Composition */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="relative lg:col-span-5"
+          >
+            <div className="relative mx-auto max-w-md lg:max-w-none">
+              <div
+                aria-hidden="true"
+                className="absolute -top-4 -right-4 h-36 w-36 rounded-tr-[56px] border-t-2 border-r-2 border-[#7A8E76]/45"
+              />
+
+              <div className="relative overflow-hidden rounded-tl-[88px] rounded-tr-[20px] rounded-br-[20px] rounded-bl-[20px] border border-[#F4EFE6]/12 bg-[#1C1B19] shadow-2xl">
+                <img
+                  src="/images/hero-main.jpg"
+                  alt="Men's textured crop and crisp skin fade at Topon Hair Dresser barber studio"
+                  className="aspect-[3/4] w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141413]/75 via-transparent to-transparent" />
+
+                <div className="absolute top-5 right-5 rounded-full border border-[#F4EFE6]/20 bg-[#141413]/75 px-3.5 py-1.5 backdrop-blur-md">
+                  <span className="font-grotesk text-[10px] font-semibold tracking-[0.2em] text-[#F4EFE6] uppercase">
+                    Men&apos;s Barber Studio
+                  </span>
+                </div>
+
+                <div className="absolute right-5 bottom-5 left-5 flex items-end justify-between gap-4">
+                  <div>
+                    <p className="font-grotesk text-[10px] tracking-[0.22em] text-[#D4FF3F] uppercase">
+                      Signature Men&apos;s Cut
+                    </p>
+                    <p className="mt-0.5 font-clash text-lg font-medium text-[#FAF7F2]">
+                      Textured Crop &amp; Crisp Fade
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-[#F4EFE6]/15 px-3 py-1 font-grotesk text-[11px] font-medium text-[#FAF7F2] backdrop-blur-md">
+                    Sat – Fri
+                  </span>
+                </div>
+              </div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.35 }}
+                className="hidden sm:block absolute -bottom-8 -left-10 w-48 overflow-hidden rounded-2xl border-2 border-[#141413] bg-[#F4EFE6] p-1.5 shadow-2xl"
+              >
+                <div className="overflow-hidden rounded-xl">
+                  <img
+                    src="/images/hero-craft.jpg"
+                    alt="Precision men's shear work at Topon Hair Dresser"
+                    className="aspect-[4/3] w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="flex items-center justify-between px-2 pt-2 pb-1">
+                  <span className="font-grotesk text-[10px] font-bold tracking-[0.14em] text-[#161513] uppercase">
+                    8 AM Start
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#141413] px-2 py-0.5 font-grotesk text-[9px] font-semibold text-[#D4FF3F]">
+                    ● SERIAL
+                  </span>
+                </div>
+              </motion.div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Editorial Animated Marquee */}
+      <div className="border-y border-[#F4EFE6]/12 bg-[#1A1917] py-4 overflow-hidden">
+        <div className="animate-marquee flex items-center gap-10">
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+            <div key={`${item}-${idx}`} className="flex items-center gap-10 whitespace-nowrap">
+              <span className="font-display text-sm font-bold tracking-[0.2em] text-[#F4EFE6]/85 uppercase sm:text-base">
+                {item}
+              </span>
+              <span className="text-[#C45D3E]" aria-hidden="true">
+                ✦
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
