@@ -29,5 +29,8 @@ dist-ssr
 *.sln
 *.sw?
 
-# Supabase local temp
+# Supabase & Vercel local temp
 supabase/.temp
+.vercel
+
+.vercel
