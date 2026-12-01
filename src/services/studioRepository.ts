@@ -1525,6 +1525,27 @@ export const studioRepository = {
     )
   },
 
+  async changeAdminEmail(newEmail: string): Promise<string> {
+    const clean = newEmail.trim().toLowerCase()
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean)) {
+      throw new Error('Please enter a valid email address.')
+    }
+    if (supabase) {
+      const { error } = await supabase.rpc('update_admin_email', {
+        p_new_email: clean,
+      })
+      if (error) throw new Error(error.message)
+      await supabase.auth.refreshSession()
+      return clean
+    }
+
+    const session = readLocal<AdminUserSession | null>(STORAGE_KEYS.adminSession, null)
+    if (session) {
+      writeLocal(STORAGE_KEYS.adminSession, { ...session, email: clean })
+    }
+    return clean
+  },
+
   async changeAdminPassword(newPassword: string): Promise<void> {
     if (newPassword.length < 6) throw new Error('Password must be at least 6 characters.')
     if (!supabase) {

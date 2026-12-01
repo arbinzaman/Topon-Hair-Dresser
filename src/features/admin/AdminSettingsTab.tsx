@@ -8,10 +8,16 @@ import { cn } from '@/utils/cn'
 interface AdminSettingsTabProps {
   settings: BusinessSettings
   holidays: HolidayItem[]
+  adminEmail: string
   onRefresh: () => void
 }
 
-export function AdminSettingsTab({ settings, holidays, onRefresh }: AdminSettingsTabProps) {
+export function AdminSettingsTab({
+  settings,
+  holidays,
+  adminEmail,
+  onRefresh,
+}: AdminSettingsTabProps) {
   const [form, setForm] = useState<BusinessSettings>(settings)
   const [saving, setSaving] = useState(false)
   const [savedMsg, setSavedMsg] = useState<string | null>(null)
@@ -20,10 +26,43 @@ export function AdminSettingsTab({ settings, holidays, onRefresh }: AdminSetting
   const [holTitle, setHolTitle] = useState('')
   const [holError, setHolError] = useState<string | null>(null)
 
+  const [newEmail, setNewEmail] = useState(adminEmail)
+  const [emailMsg, setEmailMsg] = useState<string | null>(null)
+  const [emailErr, setEmailErr] = useState<string | null>(null)
+  const [updatingEmail, setUpdatingEmail] = useState(false)
+
   const [newPass, setNewPass] = useState('')
   const [passMsg, setPassMsg] = useState<string | null>(null)
   const [passErr, setPassErr] = useState<string | null>(null)
   const [updatingPass, setUpdatingPass] = useState(false)
+
+  const handleEmailChange = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setEmailMsg(null)
+    setEmailErr(null)
+    const clean = newEmail.trim().toLowerCase()
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean)) {
+      setEmailErr('Please enter a valid email address (e.g. toponroy@gmail.com).')
+      return
+    }
+    if (clean === adminEmail.toLowerCase()) {
+      setEmailErr('Enter a different email address to update.')
+      return
+    }
+    setUpdatingEmail(true)
+    try {
+      const updated = await studioRepository.changeAdminEmail(clean)
+      setNewEmail(updated)
+      setEmailMsg(
+        `Admin login email changed instantly to ${updated}! Use this new email on your next sign-in.`
+      )
+      onRefresh()
+    } catch (err) {
+      setEmailErr(err instanceof Error ? err.message : 'Could not update admin email.')
+    } finally {
+      setUpdatingEmail(false)
+    }
+  }
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -432,34 +471,70 @@ export function AdminSettingsTab({ settings, holidays, onRefresh }: AdminSetting
         )}
       </div>
 
-      {/* Change Admin Password */}
-      <form
-        onSubmit={handlePasswordChange}
-        className="rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] p-6"
-      >
-        <h3 className="font-clash text-xl font-semibold">Admin Account Password</h3>
-        <p className="mt-1 text-xs text-[#A8A29E]">
-          Update your Supabase Admin login password securely anytime.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <input
-            type="password"
-            value={newPass}
-            onChange={(e) => setNewPass(e.target.value)}
-            placeholder="Enter new password (min 6 chars)"
-            className="min-w-[240px] flex-1 rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-3 py-2.5 text-xs text-[#FAF7F2]"
-          />
-          <button
-            type="submit"
-            disabled={updatingPass}
-            className="rounded-full bg-[#C45D3E] px-5 py-2.5 font-grotesk text-xs font-bold uppercase text-[#FAF7F2] hover:bg-[#D4FF3F] hover:text-[#141413] cursor-pointer"
-          >
-            {updatingPass ? 'Updating…' : 'Update Password'}
-          </button>
-        </div>
-        {passMsg && <p className="mt-2 text-xs text-[#D4FF3F]">{passMsg}</p>}
-        {passErr && <p className="mt-2 text-xs text-[#DA7859]">{passErr}</p>}
-      </form>
+      {/* Admin Account Security: Change Email & Password */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <form
+          onSubmit={handleEmailChange}
+          className="rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] p-6"
+        >
+          <h3 className="font-clash text-xl font-semibold">
+            Change Admin Email / অ্যাডমিন ইমেইল পরিবর্তন
+          </h3>
+          <p className="mt-1 text-xs text-[#A8A29E]">
+            Current login email:{' '}
+            <strong className="text-[#D4FF3F]">{adminEmail}</strong>. Transfer the admin login to
+            Topon Roy&apos;s own email anytime — updates immediately.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <input
+              type="email"
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
+              placeholder="e.g. toponroy@gmail.com"
+              className="min-w-[220px] flex-1 rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-3 py-2.5 text-xs text-[#FAF7F2]"
+            />
+            <button
+              type="submit"
+              disabled={updatingEmail}
+              className="rounded-full bg-[#D4FF3F] px-5 py-2.5 font-grotesk text-xs font-bold uppercase text-[#141413] hover:bg-[#C45D3E] hover:text-[#FAF7F2] cursor-pointer"
+            >
+              {updatingEmail ? 'Updating…' : 'Update Email'}
+            </button>
+          </div>
+          {emailMsg && <p className="mt-2.5 text-xs text-[#D4FF3F]">{emailMsg}</p>}
+          {emailErr && <p className="mt-2.5 text-xs text-[#DA7859]">{emailErr}</p>}
+        </form>
+
+        <form
+          onSubmit={handlePasswordChange}
+          className="rounded-2xl border border-[#F4EFE6]/10 bg-[#1A1917] p-6"
+        >
+          <h3 className="font-clash text-xl font-semibold">
+            Change Admin Password / পাসওয়ার্ড পরিবর্তন
+          </h3>
+          <p className="mt-1 text-xs text-[#A8A29E]">
+            Update your Supabase Admin login password securely anytime.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <input
+              type="password"
+              value={newPass}
+              onChange={(e) => setNewPass(e.target.value)}
+              placeholder="Enter new password (min 6 chars)"
+              className="min-w-[220px] flex-1 rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-3 py-2.5 text-xs text-[#FAF7F2]"
+            />
+            <button
+              type="submit"
+              disabled={updatingPass}
+              className="rounded-full bg-[#C45D3E] px-5 py-2.5 font-grotesk text-xs font-bold uppercase text-[#FAF7F2] hover:bg-[#D4FF3F] hover:text-[#141413] cursor-pointer"
+            >
+              {updatingPass ? 'Updating…' : 'Update Password'}
+            </button>
+          </div>
+          {passMsg && <p className="mt-2.5 text-xs text-[#D4FF3F]">{passMsg}</p>}
+          {passErr && <p className="mt-2.5 text-xs text-[#DA7859]">{passErr}</p>}
+        </form>
+      </div>
     </div>
   )
 }

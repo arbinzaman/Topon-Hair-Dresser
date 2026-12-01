@@ -372,6 +372,7 @@ export function AdminDashboardPage() {
             <AdminSettingsTab
               settings={settings}
               holidays={holidays}
+              adminEmail={session.email}
               onRefresh={invalidateStudio}
             />
           )}
