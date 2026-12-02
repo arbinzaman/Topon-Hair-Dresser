@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, ExternalLink, Eye, EyeOff, Info, Lock, ShieldCheck } from 'lucide-react'
+import { AlertCircle, ArrowLeft, ExternalLink, Eye, EyeOff, Info, Lock, ShieldCheck, Sparkles } from 'lucide-react'
 import { LanguageToggle } from '@/components/LanguageToggle'
 import { useLanguage } from '@/i18n/LanguageContext'
 import {
@@ -43,6 +43,20 @@ export function AdminLoginPage() {
       navigate('/admin', { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign-in failed.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleInstantDemo = async () => {
+    setError(null)
+    setSubmitting(true)
+    try {
+      await studioRepository.loginDemoInstant()
+      invalidateStudio()
+      navigate('/admin', { replace: true })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not launch demo.')
     } finally {
       setSubmitting(false)
     }
@@ -112,16 +126,27 @@ export function AdminLoginPage() {
                   <div>Email: {LOCAL_DEMO_ADMIN_EMAIL}</div>
                   <div>Password: {LOCAL_DEMO_ADMIN_PASS}</div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail(LOCAL_DEMO_ADMIN_EMAIL)
-                    setPassword(LOCAL_DEMO_ADMIN_PASS)
-                  }}
-                  className="mt-1 inline-flex rounded-full bg-[#D4FF3F] px-3.5 py-1.5 font-grotesk text-[10px] font-bold tracking-wider text-[#141413] uppercase cursor-pointer"
-                >
-                  {tr('Auto-Fill Demo Login', 'ডেমো লগইন অটো-ফিল করুন')}
-                </button>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={handleInstantDemo}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#D4FF3F] px-4 py-2 font-grotesk text-[11px] font-extrabold tracking-wider text-[#141413] uppercase transition-transform active:scale-95 cursor-pointer"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    {tr('Launch Demo Dashboard (1-Click)', '১-ক্লিকে ডেমো ড্যাশবোর্ড খুলুন')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEmail(LOCAL_DEMO_ADMIN_EMAIL)
+                      setPassword(LOCAL_DEMO_ADMIN_PASS)
+                    }}
+                    className="inline-flex rounded-full border border-[#F4EFE6]/20 px-3 py-2 font-grotesk text-[10px] font-bold tracking-wider text-[#F4EFE6] uppercase hover:border-[#D4FF3F] cursor-pointer"
+                  >
+                    {tr('Auto-Fill Only', 'শুধু অটো-ফিল')}
+                  </button>
+                </div>
               </div>
             </div>
           </div>

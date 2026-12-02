@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { LanguageProvider } from '@/i18n/LanguageContext'
+import { DemoExperienceBar } from '@/components/DemoExperienceBar'
 import { HomePage } from '@/pages/HomePage'
 
 const BookingPage = lazy(() =>
@@ -41,6 +42,7 @@ export function App() {
     <LanguageProvider>
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
+          <DemoExperienceBar />
           <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route path="/" element={<HomePage />} />

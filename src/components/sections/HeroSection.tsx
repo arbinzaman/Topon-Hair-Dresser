@@ -35,7 +35,7 @@ export function HeroSection({ settings }: HeroSectionProps) {
   return (
     <section
       id="home"
-      className="relative overflow-hidden bg-[#141413] pt-24 sm:pt-28 editorial-grain"
+      className="relative overflow-hidden bg-[#141413] pt-8 sm:pt-12 editorial-grain"
     >
       <div
         aria-hidden="true"

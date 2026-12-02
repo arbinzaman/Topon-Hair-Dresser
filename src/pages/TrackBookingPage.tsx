@@ -10,10 +10,12 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
+  Sparkles,
   XCircle,
 } from 'lucide-react'
 import { LanguageToggle } from '@/components/LanguageToggle'
 import { useLanguage } from '@/i18n/LanguageContext'
+import { DEMO_SAMPLE_LOOKUP } from '@/data/demoSeedData'
 import {
   DEFAULT_BUSINESS_SETTINGS,
   INITIAL_BARBERS,
@@ -107,20 +109,19 @@ export function TrackBookingPage() {
     })
   }, [booking, newDate, services, barbers, settings, holidays, occupiedSlots])
 
-  const handleLookup = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const runLookup = async (refValue: string, phoneValue: string) => {
     setError(null)
     setFeedback(null)
     setRescheduleOpen(false)
 
-    if (!bookingRef.trim() || !phone.trim()) {
+    if (!refValue.trim() || !phoneValue.trim()) {
       setError('Enter both your Booking ID and Phone Number to look up your serial.')
       return
     }
 
     setLoading(true)
     try {
-      const found = await studioRepository.lookupCustomerBooking(bookingRef, phone)
+      const found = await studioRepository.lookupCustomerBooking(refValue, phoneValue)
       if (!found) {
         setBooking(null)
         setError('No matching booking found. Check your Booking ID (e.g. TOPON-2026-0001) and Phone Number.')
@@ -132,6 +133,17 @@ export function TrackBookingPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleLookup = async (e: React.FormEvent) => {
+    e.preventDefault()
+    await runLookup(bookingRef, phone)
+  }
+
+  const handleTrySampleSerial = async () => {
+    setBookingRef(DEMO_SAMPLE_LOOKUP.bookingReference)
+    setPhone(DEMO_SAMPLE_LOOKUP.phone)
+    await runLookup(DEMO_SAMPLE_LOOKUP.bookingReference, DEMO_SAMPLE_LOOKUP.phone)
   }
 
   const handleCancel = async () => {
@@ -223,7 +235,26 @@ export function TrackBookingPage() {
             )}
           </p>
 
-          <form onSubmit={handleLookup} className="mt-6 space-y-4">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D4FF3F]/25 bg-[#141413] px-4 py-3">
+            <div className="text-xs text-[#A8A29E]">
+              <span className="font-semibold text-[#D4FF3F]">
+                {tr('Demo Sample:', 'ডেমো স্যাম্পল:')}
+              </span>{' '}
+              <span className="font-grotesk text-[#FAF7F2]">{DEMO_SAMPLE_LOOKUP.bookingReference}</span>{' '}
+              · <span className="font-grotesk text-[#FAF7F2]">{DEMO_SAMPLE_LOOKUP.phone}</span>
+            </div>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={handleTrySampleSerial}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#D4FF3F] px-3.5 py-1.5 font-grotesk text-[10px] font-extrabold tracking-wider text-[#141413] uppercase transition-transform active:scale-95 cursor-pointer"
+            >
+              <Sparkles className="h-3 w-3" />
+              {tr('Try Sample Serial', 'স্যাম্পল সিরিয়াল দেখুন')}
+            </button>
+          </div>
+
+          <form onSubmit={handleLookup} className="mt-5 space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label

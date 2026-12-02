@@ -3,11 +3,18 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import {
   DEFAULT_BUSINESS_SETTINGS,
   GALLERY_ITEMS,
-  INITIAL_APPOINTMENTS,
   INITIAL_BARBERS,
   INITIAL_HOLIDAYS,
   INITIAL_SERVICES,
 } from '@/data/studioPreviewData'
+import {
+  buildDemoAppointments,
+  buildDemoExpenses,
+  buildDemoIncomes,
+  buildDemoReviews,
+  buildDemoSalaryConfigs,
+  buildDemoSalaryPayments,
+} from '@/data/demoSeedData'
 import type {
   AdminUserSession,
   AppointmentRecord,
@@ -37,39 +44,24 @@ import {
 } from '@/utils/slotEngine'
 
 const STORAGE_KEYS = {
-  settings: 'topon_studio_settings_v2',
-  services: 'topon_studio_services_v2',
-  barbers: 'topon_studio_barbers_v2',
-  holidays: 'topon_studio_holidays_v2',
-  appointments: 'topon_studio_appointments_v2',
-  seq: 'topon_studio_booking_seq_v2',
-  adminSession: 'topon_studio_admin_session_v2',
-  incomes: 'topon_studio_erp_incomes_v1',
-  expenses: 'topon_studio_erp_expenses_v1',
-  salaryConfigs: 'topon_studio_erp_salary_configs_v1',
-  salaryPayments: 'topon_studio_erp_salary_payments_v1',
-  gallery: 'topon_studio_gallery_v1',
-  reviews: 'topon_studio_customer_reviews_v1',
+  settings: 'dokaan_salon_demo_settings_v1',
+  services: 'dokaan_salon_demo_services_v1',
+  barbers: 'dokaan_salon_demo_barbers_v1',
+  holidays: 'dokaan_salon_demo_holidays_v1',
+  appointments: 'dokaan_salon_demo_appointments_v1',
+  seq: 'dokaan_salon_demo_booking_seq_v1',
+  adminSession: 'dokaan_salon_demo_admin_session_v1',
+  incomes: 'dokaan_salon_demo_erp_incomes_v1',
+  expenses: 'dokaan_salon_demo_erp_expenses_v1',
+  salaryConfigs: 'dokaan_salon_demo_erp_salary_configs_v1',
+  salaryPayments: 'dokaan_salon_demo_erp_salary_payments_v1',
+  gallery: 'dokaan_salon_demo_gallery_v1',
+  reviews: 'dokaan_salon_demo_customer_reviews_v1',
 }
 
-const DEFAULT_SALARY_CONFIGS: StaffSalaryConfig[] = [
-  {
-    barberId: 'barber-diponkar',
-    payType: 'hybrid',
-    baseMonthlySalaryBdt: 10000,
-    commissionPercent: 10,
-  },
-  {
-    barberId: 'barber-topon',
-    payType: 'fixed_monthly',
-    baseMonthlySalaryBdt: 0,
-    commissionPercent: 0,
-  },
-]
-
-// Used ONLY when Supabase env vars are not configured (transparent local studio mode)
-export const LOCAL_DEMO_ADMIN_EMAIL = 'admin@toponhairdresser.com'
-export const LOCAL_DEMO_ADMIN_PASS = 'Topon@2026'
+// Interactive Demo Sandbox credentials (100% browser-local, isolated from live production)
+export const LOCAL_DEMO_ADMIN_EMAIL = 'demo@dokaan.app'
+export const LOCAL_DEMO_ADMIN_PASS = 'Demo@2026'
 
 function readLocal<T>(key: string, fallback: T): T {
   try {
@@ -78,6 +70,18 @@ function readLocal<T>(key: string, fallback: T): T {
     return JSON.parse(raw) as T
   } catch {
     return fallback
+  }
+}
+
+function readSeededLocal<T>(key: string, seedFactory: () => T): T {
+  try {
+    const raw = localStorage.getItem(key)
+    if (raw !== null) return JSON.parse(raw) as T
+    const initial = seedFactory()
+    localStorage.setItem(key, JSON.stringify(initial))
+    return initial
+  } catch {
+    return seedFactory()
   }
 }
 
@@ -91,7 +95,7 @@ function writeLocal<T>(key: string, value: T): void {
 
 function nextLocalBookingReference(appointmentDate: string): string {
   const year = appointmentDate.slice(0, 4) || String(new Date().getFullYear())
-  const current = readLocal<number>(STORAGE_KEYS.seq, 0) + 1
+  const current = readLocal<number>(STORAGE_KEYS.seq, 6) + 1
   writeLocal(STORAGE_KEYS.seq, current)
   return `TOPON-${year}-${String(current).padStart(4, '0')}`
 }
@@ -467,7 +471,7 @@ export const studioRepository = {
       }
     }
 
-    const all = readLocal<AppointmentRecord[]>(STORAGE_KEYS.appointments, INITIAL_APPOINTMENTS)
+    const all = readSeededLocal<AppointmentRecord[]>(STORAGE_KEYS.appointments, buildDemoAppointments)
     return all
       .filter(
         (a) =>
@@ -541,9 +545,9 @@ export const studioRepository = {
     const service = services.find((s) => s.id === input.serviceId && s.isActive)
     if (!service) throw new Error('Selected service is currently unavailable.')
 
-    const appointments = readLocal<AppointmentRecord[]>(
+    const appointments = readSeededLocal<AppointmentRecord[]>(
       STORAGE_KEYS.appointments,
-      INITIAL_APPOINTMENTS
+      buildDemoAppointments
     )
     const occupied: OccupiedSlot[] = appointments
       .filter(
@@ -686,7 +690,7 @@ export const studioRepository = {
 
     const normTarget = normalizePhone(phone)
     const refTarget = bookingReference.trim().toUpperCase()
-    const all = readLocal<AppointmentRecord[]>(STORAGE_KEYS.appointments, INITIAL_APPOINTMENTS)
+    const all = readSeededLocal<AppointmentRecord[]>(STORAGE_KEYS.appointments, buildDemoAppointments)
     const match = all.find(
       (a) =>
         a.bookingReference.toUpperCase() === refTarget &&
@@ -707,7 +711,7 @@ export const studioRepository = {
 
     const normTarget = normalizePhone(phone)
     const refTarget = bookingReference.trim().toUpperCase()
-    const all = readLocal<AppointmentRecord[]>(STORAGE_KEYS.appointments, INITIAL_APPOINTMENTS)
+    const all = readSeededLocal<AppointmentRecord[]>(STORAGE_KEYS.appointments, buildDemoAppointments)
     const found = all.find(
       (a) =>
         a.bookingReference.toUpperCase() === refTarget &&
@@ -740,7 +744,7 @@ export const studioRepository = {
       return updated
     }
 
-    const all = readLocal<AppointmentRecord[]>(STORAGE_KEYS.appointments, INITIAL_APPOINTMENTS)
+    const all = readSeededLocal<AppointmentRecord[]>(STORAGE_KEYS.appointments, buildDemoAppointments)
     const normTarget = normalizePhone(params.phone)
     const refTarget = params.bookingReference.trim().toUpperCase()
     const found = all.find(
@@ -846,7 +850,7 @@ export const studioRepository = {
         })
       }
     }
-    return readLocal<AppointmentRecord[]>(STORAGE_KEYS.appointments, INITIAL_APPOINTMENTS)
+    return readSeededLocal<AppointmentRecord[]>(STORAGE_KEYS.appointments, buildDemoAppointments)
   },
 
   async updateAppointmentStatus(id: string, status: AppointmentStatus): Promise<void> {
@@ -858,7 +862,7 @@ export const studioRepository = {
       if (error) throw new Error(error.message)
       return
     }
-    const all = readLocal<AppointmentRecord[]>(STORAGE_KEYS.appointments, INITIAL_APPOINTMENTS)
+    const all = readSeededLocal<AppointmentRecord[]>(STORAGE_KEYS.appointments, buildDemoAppointments)
     writeLocal(
       STORAGE_KEYS.appointments,
       all.map((a) => (a.id === id ? { ...a, status } : a))
@@ -892,7 +896,7 @@ export const studioRepository = {
       return
     }
 
-    const all = readLocal<AppointmentRecord[]>(STORAGE_KEYS.appointments, INITIAL_APPOINTMENTS)
+    const all = readSeededLocal<AppointmentRecord[]>(STORAGE_KEYS.appointments, buildDemoAppointments)
     const target = all.find((a) => a.id === id)
     if (!target) throw new Error('Appointment not found.')
     const barbers = await this.getBarbers()
@@ -1014,7 +1018,7 @@ export const studioRepository = {
       }
     }
 
-    // Transparent local preview mode auth (only active when Supabase env vars are not set)
+    // Interactive demo sandbox auth
     if (
       email.trim().toLowerCase() === LOCAL_DEMO_ADMIN_EMAIL &&
       password === LOCAL_DEMO_ADMIN_PASS
@@ -1029,6 +1033,42 @@ export const studioRepository = {
     }
 
     throw new Error('Invalid email or password.')
+  },
+
+  async loginDemoInstant(): Promise<AdminUserSession> {
+    const existing = readLocal<AdminUserSession | null>(STORAGE_KEYS.adminSession, null)
+    if (existing) return existing
+    const session: AdminUserSession = {
+      email: LOCAL_DEMO_ADMIN_EMAIL,
+      role: 'owner',
+      mode: 'local',
+    }
+    writeLocal(STORAGE_KEYS.adminSession, session)
+    return session
+  },
+
+  resetDemoSandbox(): void {
+    const keysToReset: (keyof typeof STORAGE_KEYS)[] = [
+      'settings',
+      'services',
+      'barbers',
+      'holidays',
+      'appointments',
+      'seq',
+      'incomes',
+      'expenses',
+      'salaryConfigs',
+      'salaryPayments',
+      'gallery',
+      'reviews',
+    ]
+    for (const k of keysToReset) {
+      try {
+        localStorage.removeItem(STORAGE_KEYS[k])
+      } catch {
+        // ignore
+      }
+    }
   },
 
   async logoutAdmin(): Promise<void> {
@@ -1068,7 +1108,7 @@ export const studioRepository = {
         }))
       }
     }
-    return readLocal<IncomeEntry[]>(STORAGE_KEYS.incomes, [])
+    return readSeededLocal<IncomeEntry[]>(STORAGE_KEYS.incomes, buildDemoIncomes)
   },
 
   async addIncomeEntry(
@@ -1115,7 +1155,7 @@ export const studioRepository = {
       id: `inc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       createdAt: new Date().toISOString(),
     }
-    const existing = readLocal<IncomeEntry[]>(STORAGE_KEYS.incomes, [])
+    const existing = readSeededLocal<IncomeEntry[]>(STORAGE_KEYS.incomes, buildDemoIncomes)
     writeLocal(STORAGE_KEYS.incomes, [created, ...existing])
     return created
   },
@@ -1126,7 +1166,7 @@ export const studioRepository = {
       if (error) throw new Error(error.message)
       return
     }
-    const existing = readLocal<IncomeEntry[]>(STORAGE_KEYS.incomes, [])
+    const existing = readSeededLocal<IncomeEntry[]>(STORAGE_KEYS.incomes, buildDemoIncomes)
     writeLocal(
       STORAGE_KEYS.incomes,
       existing.filter((e) => e.id !== id)
@@ -1155,7 +1195,7 @@ export const studioRepository = {
         }))
       }
     }
-    return readLocal<ExpenseEntry[]>(STORAGE_KEYS.expenses, [])
+    return readSeededLocal<ExpenseEntry[]>(STORAGE_KEYS.expenses, buildDemoExpenses)
   },
 
   async addExpenseEntry(
@@ -1198,7 +1238,7 @@ export const studioRepository = {
       id: `exp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       createdAt: new Date().toISOString(),
     }
-    const existing = readLocal<ExpenseEntry[]>(STORAGE_KEYS.expenses, [])
+    const existing = readSeededLocal<ExpenseEntry[]>(STORAGE_KEYS.expenses, buildDemoExpenses)
     writeLocal(STORAGE_KEYS.expenses, [created, ...existing])
     return created
   },
@@ -1209,7 +1249,7 @@ export const studioRepository = {
       if (error) throw new Error(error.message)
       return
     }
-    const existing = readLocal<ExpenseEntry[]>(STORAGE_KEYS.expenses, [])
+    const existing = readSeededLocal<ExpenseEntry[]>(STORAGE_KEYS.expenses, buildDemoExpenses)
     writeLocal(
       STORAGE_KEYS.expenses,
       existing.filter((e) => e.id !== id)
@@ -1229,7 +1269,7 @@ export const studioRepository = {
         }))
       }
     }
-    return readLocal<StaffSalaryConfig[]>(STORAGE_KEYS.salaryConfigs, DEFAULT_SALARY_CONFIGS)
+    return readSeededLocal<StaffSalaryConfig[]>(STORAGE_KEYS.salaryConfigs, buildDemoSalaryConfigs)
   },
 
   async upsertSalaryConfig(config: StaffSalaryConfig): Promise<StaffSalaryConfig> {
@@ -1245,9 +1285,9 @@ export const studioRepository = {
       return config
     }
 
-    const existing = readLocal<StaffSalaryConfig[]>(
+    const existing = readSeededLocal<StaffSalaryConfig[]>(
       STORAGE_KEYS.salaryConfigs,
-      DEFAULT_SALARY_CONFIGS
+      buildDemoSalaryConfigs
     )
     const idx = existing.findIndex((c) => c.barberId === config.barberId)
     const next =
@@ -1280,7 +1320,7 @@ export const studioRepository = {
         }))
       }
     }
-    return readLocal<SalaryPayment[]>(STORAGE_KEYS.salaryPayments, [])
+    return readSeededLocal<SalaryPayment[]>(STORAGE_KEYS.salaryPayments, buildDemoSalaryPayments)
   },
 
   async addSalaryPayment(
@@ -1323,7 +1363,7 @@ export const studioRepository = {
       id: `sal-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       createdAt: new Date().toISOString(),
     }
-    const existing = readLocal<SalaryPayment[]>(STORAGE_KEYS.salaryPayments, [])
+    const existing = readSeededLocal<SalaryPayment[]>(STORAGE_KEYS.salaryPayments, buildDemoSalaryPayments)
     writeLocal(STORAGE_KEYS.salaryPayments, [created, ...existing])
     return created
   },
@@ -1334,7 +1374,7 @@ export const studioRepository = {
       if (error) throw new Error(error.message)
       return
     }
-    const existing = readLocal<SalaryPayment[]>(STORAGE_KEYS.salaryPayments, [])
+    const existing = readSeededLocal<SalaryPayment[]>(STORAGE_KEYS.salaryPayments, buildDemoSalaryPayments)
     writeLocal(
       STORAGE_KEYS.salaryPayments,
       existing.filter((p) => p.id !== id)
@@ -1443,7 +1483,7 @@ export const studioRepository = {
         }))
       }
     }
-    return readLocal<CustomerReview[]>(STORAGE_KEYS.reviews, [])
+    return readSeededLocal<CustomerReview[]>(STORAGE_KEYS.reviews, buildDemoReviews)
   },
 
   async submitCustomerReview(input: {
@@ -1491,7 +1531,7 @@ export const studioRepository = {
       isApproved: true,
       createdAt: new Date().toISOString(),
     }
-    const existing = readLocal<CustomerReview[]>(STORAGE_KEYS.reviews, [])
+    const existing = readSeededLocal<CustomerReview[]>(STORAGE_KEYS.reviews, buildDemoReviews)
     writeLocal(STORAGE_KEYS.reviews, [created, ...existing])
     return created
   },
@@ -1505,7 +1545,7 @@ export const studioRepository = {
       if (error) throw new Error(error.message)
       return
     }
-    const existing = readLocal<CustomerReview[]>(STORAGE_KEYS.reviews, [])
+    const existing = readSeededLocal<CustomerReview[]>(STORAGE_KEYS.reviews, buildDemoReviews)
     writeLocal(
       STORAGE_KEYS.reviews,
       existing.map((r) => (r.id === id ? { ...r, isApproved } : r))
@@ -1518,7 +1558,7 @@ export const studioRepository = {
       if (error) throw new Error(error.message)
       return
     }
-    const existing = readLocal<CustomerReview[]>(STORAGE_KEYS.reviews, [])
+    const existing = readSeededLocal<CustomerReview[]>(STORAGE_KEYS.reviews, buildDemoReviews)
     writeLocal(
       STORAGE_KEYS.reviews,
       existing.filter((r) => r.id !== id)
@@ -1549,7 +1589,8 @@ export const studioRepository = {
   async changeAdminPassword(newPassword: string): Promise<void> {
     if (newPassword.length < 6) throw new Error('Password must be at least 6 characters.')
     if (!supabase) {
-      throw new Error('Password change is available in live cloud mode.')
+      // Demo sandbox: simulate instant password update cleanly
+      return
     }
     const { error } = await supabase.auth.updateUser({ password: newPassword })
     if (error) throw new Error(error.message)

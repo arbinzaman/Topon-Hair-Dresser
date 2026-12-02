@@ -37,10 +37,10 @@ export function Navbar() {
     <>
       <header
         className={cn(
-          'fixed inset-x-0 top-0 z-50 transition-all duration-300',
+          'sticky top-0 z-50 transition-all duration-300',
           scrolled
             ? 'bg-[#141413]/92 backdrop-blur-md border-b border-[#F4EFE6]/10 py-3.5'
-            : 'bg-[#141413]/60 backdrop-blur-sm border-b border-[#F4EFE6]/5 py-5'
+            : 'bg-[#141413]/85 backdrop-blur-sm border-b border-[#F4EFE6]/5 py-4 sm:py-5'
         )}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-8">
@@ -136,7 +136,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-[#141413] px-6 pt-28 pb-10 lg:hidden"
+            className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-[#141413] px-6 pt-32 pb-10 lg:hidden"
           >
             <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
               {navLinks.map((link, idx) => (
