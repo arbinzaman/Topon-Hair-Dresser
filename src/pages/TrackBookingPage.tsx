@@ -428,6 +428,26 @@ export function TrackBookingPage() {
             </div>
           )}
         </div>
+        <footer className="mt-8 text-center text-[11px] text-[#A8A29E]">
+          Powered by{' '}
+          <a
+            href="https://dokaan.vercel.app/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-[#D4FF3F] hover:underline"
+          >
+            Dokaan ERP — Salon Module
+          </a>{' '}
+          · © Made by{' '}
+          <a
+            href="https://arbin.vercel.app/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-[#FAF7F2] underline decoration-[#C45D3E] underline-offset-2 hover:text-[#D4FF3F]"
+          >
+            Arbin Zaman
+          </a>
+        </footer>
       </main>
     </div>
   )

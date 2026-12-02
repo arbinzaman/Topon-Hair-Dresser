@@ -255,12 +255,11 @@ export function AdminDashboardPage() {
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 shrink-0 rounded-full bg-[#D4FF3F]" />
             <p className="truncate font-display text-sm font-extrabold tracking-[0.1em] text-[#FAF7F2]">
-              {activeNavMeta?.label ?? 'TOPON ERP'}
+              {activeNavMeta?.label ?? 'Dokaan ERP'}
             </p>
           </div>
           <p className="mt-0.5 truncate font-grotesk text-[10px] text-[#93A88E]">
-            {session.mode === 'supabase' ? tr('Live Cloud DB', 'লাইভ ডাটাবেজ') : 'Local Mode'} ·{' '}
-            {session.email}
+            Dokaan ERP · Salon Module · {session.email}
           </p>
         </div>
 
@@ -281,11 +280,17 @@ export function AdminDashboardPage() {
         {/* DESKTOP SIDEBAR (lg+) */}
         <aside className="hidden lg:block lg:min-h-screen lg:w-64 lg:shrink-0 lg:border-r lg:border-[#F4EFE6]/10 lg:bg-[#0E0E0D] lg:p-5 print:hidden">
           <div>
-            <p className="font-display text-base font-extrabold tracking-[0.12em] text-[#FAF7F2]">
-              TOPON ERP
-            </p>
-            <p className="mt-0.5 font-grotesk text-[10px] tracking-[0.16em] text-[#D4FF3F] uppercase">
-              {session.mode === 'supabase' ? '● Supabase Live DB' : 'Local Studio Mode'}
+            <a
+              href="https://dokaan.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 font-display text-base font-extrabold tracking-[0.1em] text-[#FAF7F2] hover:text-[#D4FF3F]"
+            >
+              DOKAAN ERP
+              <ExternalLink className="h-3.5 w-3.5 text-[#C45D3E]" />
+            </a>
+            <p className="mt-0.5 font-grotesk text-[10px] font-semibold tracking-[0.16em] text-[#D4FF3F] uppercase">
+              Salon Module · {session.mode === 'supabase' ? 'Cloud Active' : 'Interactive Demo'}
             </p>
             <Link
               to="/"
@@ -345,6 +350,28 @@ export function AdminDashboardPage() {
               <LogOut className="h-3.5 w-3.5" />
               {tr('Sign Out', 'লগ আউট')}
             </button>
+
+            <div className="mt-5 border-t border-[#F4EFE6]/8 pt-4 text-[11px] text-[#A8A29E]">
+              <a
+                href="https://dokaan.vercel.app/"
+                target="_blank"
+                rel="noreferrer"
+                className="block font-grotesk font-semibold text-[#93A88E] hover:text-[#D4FF3F]"
+              >
+                Dokaan ERP — Salon Module
+              </a>
+              <p className="mt-1">
+                © Made by{' '}
+                <a
+                  href="https://arbin.vercel.app/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-[#FAF7F2] underline decoration-[#C45D3E] underline-offset-2 hover:text-[#D4FF3F]"
+                >
+                  Arbin Zaman
+                </a>
+              </p>
+            </div>
           </div>
         </aside>
 
@@ -452,6 +479,32 @@ export function AdminDashboardPage() {
               onRefresh={invalidateStudio}
             />
           )}
+
+          {/* Dashboard Footer Credit */}
+          <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-[#F4EFE6]/10 pt-5 text-xs text-[#A8A29E] print:hidden">
+            <span>
+              <a
+                href="https://dokaan.vercel.app/"
+                target="_blank"
+                rel="noreferrer"
+                className="font-grotesk font-semibold text-[#D4FF3F] hover:underline"
+              >
+                Dokaan ERP — Salon Module
+              </a>{' '}
+              · {settings.shopName}
+            </span>
+            <span>
+              © {new Date().getFullYear()} Made by{' '}
+              <a
+                href="https://arbin.vercel.app/"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-[#FAF7F2] underline decoration-[#C45D3E] underline-offset-4 hover:text-[#D4FF3F]"
+              >
+                Arbin Zaman
+              </a>
+            </span>
+          </footer>
         </main>
       </div>
 
@@ -604,6 +657,26 @@ export function AdminDashboardPage() {
                   <LogOut className="h-4 w-4" />
                   {tr('Sign Out', 'লগ আউট করুন')}
                 </button>
+
+                <div className="pt-2 text-center text-[11px] text-[#A8A29E]">
+                  <a
+                    href="https://dokaan.vercel.app/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-[#D4FF3F]"
+                  >
+                    Dokaan ERP — Salon Module
+                  </a>{' '}
+                  · Made by{' '}
+                  <a
+                    href="https://arbin.vercel.app/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-[#FAF7F2] underline"
+                  >
+                    Arbin Zaman
+                  </a>
+                </div>
               </div>
             </motion.div>
           </motion.div>

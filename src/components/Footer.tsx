@@ -172,15 +172,34 @@ export function Footer({ settings, services }: FooterProps) {
         </div>
 
         <div className="flex flex-col items-center justify-between gap-3 border-t border-[#F4EFE6]/10 pt-8 text-xs text-[#A8A29E] sm:flex-row">
-          <p>
-            © {new Date().getFullYear()}{' '}
-            {tr("Topon Hair Dresser. Men's Barber Studio.", 'তপন হেয়ার ড্রেসার। সর্বস্বত্ব সংরক্ষিত।')}
-          </p>
-          <p className="font-grotesk tracking-[0.1em] uppercase text-[#A8A29E]/75">
-            {tr(
-              'Topon Roy · Sim Fabrics Gate, Murapara, Rupgonj',
-              'তপন রায় · সিম ফেব্রিক্স গেট, মুড়াপাড়া, রূপগঞ্জ'
-            )}
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:justify-start">
+            <span>
+              © {new Date().getFullYear()}{' '}
+              {tr('Topon Hair Dresser.', 'তপন হেয়ার ড্রেসার।')}
+            </span>
+            <span className="text-[#F4EFE6]/25">·</span>
+            <span>
+              {tr('Powered by', 'পাওয়ার্ড বাই')}{' '}
+              <a
+                href="https://dokaan.vercel.app/"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-[#D4FF3F] hover:underline"
+              >
+                Dokaan ERP — Salon Module
+              </a>
+            </span>
+          </div>
+          <p className="font-grotesk text-xs text-[#A8A29E]">
+            {tr('Made by', 'নির্মাতা:')}{' '}
+            <a
+              href="https://arbin.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-[#FAF7F2] underline decoration-[#C45D3E] underline-offset-4 transition-colors hover:text-[#D4FF3F]"
+            >
+              Arbin Zaman
+            </a>
           </p>
         </div>
       </div>

@@ -1549,7 +1549,7 @@ export const studioRepository = {
   async changeAdminPassword(newPassword: string): Promise<void> {
     if (newPassword.length < 6) throw new Error('Password must be at least 6 characters.')
     if (!supabase) {
-      throw new Error('Password change requires connected Supabase Auth.')
+      throw new Error('Password change is available in live cloud mode.')
     }
     const { error } = await supabase.auth.updateUser({ password: newPassword })
     if (error) throw new Error(error.message)

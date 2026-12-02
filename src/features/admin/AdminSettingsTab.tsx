@@ -513,7 +513,7 @@ export function AdminSettingsTab({
             Change Admin Password / পাসওয়ার্ড পরিবর্তন
           </h3>
           <p className="mt-1 text-xs text-[#A8A29E]">
-            Update your Supabase Admin login password securely anytime.
+            Update your Admin login password securely anytime.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <input

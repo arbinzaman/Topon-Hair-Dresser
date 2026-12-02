@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Info, Lock, ShieldCheck } from 'lucide-react'
+import { AlertCircle, ArrowLeft, ExternalLink, Eye, EyeOff, Info, Lock, ShieldCheck } from 'lucide-react'
 import { LanguageToggle } from '@/components/LanguageToggle'
 import { useLanguage } from '@/i18n/LanguageContext'
 import {
@@ -56,12 +56,12 @@ export function AdminLoginPage() {
           className="inline-flex items-center gap-2 rounded-full border border-[#F4EFE6]/15 bg-[#1A1917] px-4 py-2 font-grotesk text-xs font-semibold tracking-[0.12em] text-[#F4EFE6] uppercase hover:border-[#C45D3E]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Site
+          {tr('Back to Site', 'হোমে ফিরুন')}
         </Link>
         <div className="flex items-center gap-2">
           <LanguageToggle compact />
-          <span className="font-grotesk text-[10px] font-semibold tracking-[0.14em] text-[#93A88E] uppercase">
-            {isCloud ? tr('Supabase Live', 'সুপাবেস লাইভ') : tr('Local Mode', 'লোকাল মোড')}
+          <span className="font-grotesk text-[10px] font-semibold tracking-[0.14em] text-[#D4FF3F] uppercase">
+            {isCloud ? tr('Cloud Active', 'ক্লাউড সক্রিয়') : tr('Demo Mode', 'ডেমো মোড')}
           </span>
         </div>
       </div>
@@ -72,18 +72,26 @@ export function AdminLoginPage() {
             <Lock className="h-5 w-5" />
           </div>
           <div>
-            <p className="font-grotesk text-[10px] font-bold tracking-[0.2em] text-[#93A88E] uppercase">
-              Topon Hair Dresser
-            </p>
+            <a
+              href="https://dokaan.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-grotesk text-[10px] font-bold tracking-[0.18em] text-[#D4FF3F] uppercase hover:underline"
+            >
+              Dokaan ERP — Salon Module
+              <ExternalLink className="h-3 w-3" />
+            </a>
             <h1 className="font-clash text-2xl font-semibold text-[#FAF7F2]">
-              Admin Dashboard Login
+              {tr('Admin Dashboard Login', 'অ্যাডমিন ড্যাশবোর্ড লগইন')}
             </h1>
           </div>
         </div>
 
         <p className="mt-4 text-sm leading-relaxed text-[#A8A29E]">
-          Authorized studio staff only. Sign in to manage appointments, daily serials, Topon &amp;
-          Diponkar schedules, services, shop QR poster, and revenue reports.
+          {tr(
+            'Authorized salon management portal. Sign in to manage appointments, daily serials, income ledger, shop expenses, staff salary, and QR posters.',
+            'সেলুন পরিচালনার সুরক্ষিত ড্যাশবোর্ড। সিরিয়াল, দৈনিক আয়-ব্যয়, কর্মচারী বেতন এবং কিউআর পোস্টার পরিচালনা করতে লগইন করুন।'
+          )}
         </p>
 
         {!isCloud && (
@@ -92,13 +100,13 @@ export function AdminLoginPage() {
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#D4FF3F]" />
               <div className="space-y-1.5">
                 <p className="font-semibold text-[#FAF7F2]">
-                  Local Preview Mode (Supabase Env Not Configured Yet)
+                  {tr('Interactive Demo Sandbox', 'ইন্টারঅ্যাক্টিভ ডেমো মোড')}
                 </p>
                 <p className="text-[#A8A29E]">
-                  Use the local test credentials below to explore the full Admin Dashboard right
-                  now. Configure <code className="text-[#D4FF3F]">VITE_SUPABASE_URL</code> and{' '}
-                  <code className="text-[#D4FF3F]">VITE_SUPABASE_ANON_KEY</code> for live
-                  production Supabase Auth.
+                  {tr(
+                    'Explore every Dokaan ERP Salon Module feature with preloaded demo data right in your browser.',
+                    'সরাসরি আপনার ব্রাউজারে Dokaan ERP স্যালন মডিউলের সকল ফিচার টেস্ট করুন।'
+                  )}
                 </p>
                 <div className="rounded-xl bg-[#1A1917] px-3 py-2 font-grotesk text-[11px] text-[#F4EFE6]">
                   <div>Email: {LOCAL_DEMO_ADMIN_EMAIL}</div>
@@ -110,9 +118,9 @@ export function AdminLoginPage() {
                     setEmail(LOCAL_DEMO_ADMIN_EMAIL)
                     setPassword(LOCAL_DEMO_ADMIN_PASS)
                   }}
-                  className="mt-1 inline-flex rounded-full bg-[#D4FF3F] px-3 py-1 font-grotesk text-[10px] font-bold tracking-wider text-[#141413] uppercase cursor-pointer"
+                  className="mt-1 inline-flex rounded-full bg-[#D4FF3F] px-3.5 py-1.5 font-grotesk text-[10px] font-bold tracking-wider text-[#141413] uppercase cursor-pointer"
                 >
-                  Auto-Fill Local Admin
+                  {tr('Auto-Fill Demo Login', 'ডেমো লগইন অটো-ফিল করুন')}
                 </button>
               </div>
             </div>
@@ -125,7 +133,7 @@ export function AdminLoginPage() {
               htmlFor="adminEmail"
               className="block font-grotesk text-xs font-semibold tracking-[0.12em] text-[#F4EFE6]/85 uppercase"
             >
-              Admin Email
+              {tr('Admin Email', 'অ্যাডমিন ইমেইল')}
             </label>
             <input
               id="adminEmail"
@@ -134,7 +142,7 @@ export function AdminLoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="your-email@example.com"
-              className="mt-1.5 w-full rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-4 py-3 text-sm text-[#FAF7F2] placeholder-[#A8A29E]/50 focus:border-[#D4FF3F] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-4 py-3 text-base sm:text-sm text-[#FAF7F2] placeholder-[#A8A29E]/50 focus:border-[#D4FF3F] focus:outline-none"
             />
           </div>
 
@@ -143,7 +151,7 @@ export function AdminLoginPage() {
               htmlFor="adminPassword"
               className="block font-grotesk text-xs font-semibold tracking-[0.12em] text-[#F4EFE6]/85 uppercase"
             >
-              Password
+              {tr('Password', 'পাসওয়ার্ড')}
             </label>
             <div className="relative mt-1.5">
               <input
@@ -153,7 +161,7 @@ export function AdminLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-4 py-3 pr-11 text-sm text-[#FAF7F2] placeholder-[#A8A29E]/50 focus:border-[#D4FF3F] focus:outline-none"
+                className="w-full rounded-xl border border-[#F4EFE6]/15 bg-[#141413] px-4 py-3 pr-11 text-base sm:text-sm text-[#FAF7F2] placeholder-[#A8A29E]/50 focus:border-[#D4FF3F] focus:outline-none"
               />
               <button
                 type="button"
@@ -176,16 +184,39 @@ export function AdminLoginPage() {
           <button
             type="submit"
             disabled={submitting || checkingSession}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#C45D3E] py-3.5 font-grotesk text-xs font-bold tracking-[0.16em] text-[#FAF7F2] uppercase transition-colors hover:bg-[#D4FF3F] hover:text-[#141413] disabled:opacity-50 cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#C45D3E] py-3.5 font-grotesk text-xs font-bold tracking-[0.14em] text-[#FAF7F2] uppercase transition-colors hover:bg-[#D4FF3F] hover:text-[#141413] disabled:opacity-50 cursor-pointer"
           >
             <ShieldCheck className="h-4 w-4" />
-            {submitting ? 'Authenticating…' : 'Sign In to Admin Dashboard'}
+            {submitting
+              ? tr('Authenticating…', 'যাচাই হচ্ছে…')
+              : tr('Sign In to Dokaan ERP', 'ড্যাশবোর্ডে প্রবেশ করুন')}
           </button>
         </form>
       </main>
 
-      <footer className="text-center font-grotesk text-[11px] text-[#A8A29E]/75">
-        Role-based protected access · Topon Hair Dresser Management
+      <footer className="space-y-1 text-center font-grotesk text-[11px] text-[#A8A29E]">
+        <p>
+          Powered by{' '}
+          <a
+            href="https://dokaan.vercel.app/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-[#D4FF3F] hover:underline"
+          >
+            Dokaan ERP — Salon Module
+          </a>
+        </p>
+        <p>
+          © {new Date().getFullYear()} Made by{' '}
+          <a
+            href="https://arbin.vercel.app/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-[#FAF7F2] underline decoration-[#C45D3E] underline-offset-2 hover:text-[#D4FF3F]"
+          >
+            Arbin Zaman
+          </a>
+        </p>
       </footer>
     </div>
   )
